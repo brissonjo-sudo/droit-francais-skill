@@ -100,10 +100,16 @@ ci-dessus. Les deux modes exigent le SDK MCP 2.x et le transport
 **Service Render `droit-francais-pont`** (plan free, Francfort, branche `main`,
 auto-déploiement), cible : mode `account`. Procédure Auth0 :
 [oauth.md](oauth.md) § « Comptes à clés PISTE personnelles ». Côté
-utilisateur, sur n'importe quel client, smartphone compris :
+utilisateur, sur n'importe quel client, smartphone compris (détail écran par
+écran : [guide pas à pas](guide-pont.md)) :
 
-1. ajouter le connecteur `https://droit-francais-pont.onrender.com/mcp` et se
-   connecter ;
+1. ajouter un **connecteur personnalisé** `https://droit-francais-pont.onrender.com/mcp`,
+   choisir « Utiliser votre propre client OAuth » sous « Client OAuth »,
+   saisir l'ID client `UydR0hHVgqArHoQpoonkYUN1vSLfaptD`, laisser le secret vide, puis se connecter avec un
+   compte dont l'e-mail est vérifié. La connexion automatique échoue, car
+   l'enregistrement dynamique (DCR) est fermé. Depuis le 27/11/2026, tout
+   compte vérifié est admis, sauf ceux de la liste de blocage
+   ([oauth.md](oauth.md) § « Comptes à clés PISTE personnelles ») ;
 2. demander « configure mes clés PISTE » : l'outil `configurer_cles_piste`
    renvoie un lien valable 10 minutes, à usage unique ;
 3. ouvrir le lien et saisir l'identifiant et le secret de son application

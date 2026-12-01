@@ -213,11 +213,20 @@ passe avant CIMD et la DCR.
    « L'autorisation a échoué » avec une référence `ofid_…`.
 5. **Connexions** : vérifier que la connexion utilisée (Google, base de
    données) est activée pour cette application dans son onglet *Connections*.
-6. **Côté Claude** : ajouter le connecteur, ouvrir ses *Advanced settings* et
-   saisir l'identifiant du client dans « OAuth Client ID ». Laisser le secret
-   vide pour un client public.
+6. **Côté Claude** : ajouter le connecteur, choisir « Utiliser votre propre
+   client OAuth » sous « Client OAuth » et saisir l'identifiant du client
+   (libellés de l'aide Claude lue le 30/11/2026 ; auparavant, « OAuth Client
+   ID » dans les *Advanced settings*). Laisser le secret vide pour un client
+   public. Choisir « S'enregistrer automatiquement » échoue :
+   la DCR est fermée, et Claude affiche « Impossible de s'enregistrer auprès
+   du service de connexion ». Il faut supprimer le connecteur et le recréer
+   avec l'identifiant.
 
-Client en service : `UydR0hHVgqArHoQpoonkYUN1vSLfaptD`. Un identifiant de
+Client en service : `UydR0hHVgqArHoQpoonkYUN1vSLfaptD`, de type **Native**
+(méthode d'authentification *None*) depuis le 25/11/2026. Il était auparavant
+*Machine to Machine* avec secret, ce qui faisait échouer l'échange du code
+(`Unauthorized`) pour tout connecteur sans secret. Un connecteur créé avant
+cette date avec le secret est à recréer sans secret. Un identifiant de
 client **n'est pas un secret** : il circule en clair dans l'adresse
 d'autorisation que voit tout navigateur. Un éventuel secret client, lui, ne
 doit jamais apparaître ni dans ce dépôt, ni dans une issue.
@@ -229,10 +238,25 @@ Ordre des pannes rencontrées, chacune tranchée par *Monitoring → Logs* :
 **Claude Code** utilise le même mécanisme par une autre entrée : l'objet
 `"oauth": {"clientId": …, "callbackPort": …}` dans la déclaration du serveur,
 et une adresse de retour `http://localhost:PORT/callback` à ajouter aux
-*Allowed Callback URLs*. **Non configuré ni essayé à ce jour** : le
-`.mcp.json` du plugin ne porte pas d'identifiant, si bien qu'une installation
-Claude Code échouera avec « Incompatible auth server: does not support dynamic
-client registration ». Suivi : [#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88).
+*Allowed Callback URLs*. État au 01/12/2026 :
+
+- **Plugin de ce dépôt (0.9.1)** : son `.mcp.json` vise désormais le pont, avec
+  le même client tiers public et le même port que le plugin
+  collectivite-territoriale (ligne suivante). La 0.9.0 visait le service
+  historique sans identifiant : une installation Claude Code échouait avec
+  « Incompatible auth server: does not support dynamic client registration ».
+- **Plugin collectivite-territoriale (1.5.4)** : il vise le pont avec le client
+  tiers public `tpc_gCoyj4qPSuyrg1ZZWDyp4D` et `callbackPort` 44956. La
+  connexion par Codex au pont a réussi le 27/11/2026.
+- **Adresse de retour de Claude Code** : le 01/12/2026, une requête
+  `/authorize` sans connexion, avec ce client, la ressource du pont et
+  `http://localhost:44956/callback`, renvoie vers la page de connexion (302).
+  Une adresse témoin non enregistrée est refusée (403). La connexion complète
+  et un appel réel depuis Claude Code restent **à vérifier** ; [#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)
+  reste ouverte jusque-là.
+- **Piège Codex** : Codex construit un chemin de rappel propre à chaque serveur
+  (`http://127.0.0.1:44956/callback/<suffixe>`). Chaque chemin doit figurer
+  dans les *Allowed Callback URLs* du client ; `/callback` seul est refusé.
 
 **ChatGPT** accepte aussi un client prédéfini — la documentation OpenAI cite
 « CIMD, DCR, or a predefined OAuth client » —, ainsi que CIMD, qu'elle
@@ -339,15 +363,22 @@ Auth0 :
    - permission `legal:read` ;
    - *Allow Offline Access* activé.
 2. **Applications → client Claude prédéfini** (et le client ChatGPT s'il sert) :
-   autoriser cette nouvelle API, comme au § 4 pour l'API historique.
-3. **Actions → post-login « Accès réservé au mainteneur »**, à filtrer par API
-   via `event.resource_server.identifier` :
+   autoriser cette nouvelle API, comme au § 4 pour l'API historique. Le client
+   tiers de Claude Code et de Codex (`tpc_gCoyj4qPSuyrg1ZZWDyp4D`) passe, lui,
+   par *Default Permissions for third-party applications* → *User-delegated
+   Access* = *Authorized*, avec une liste de permissions vide.
+3. **Actions → post-login « Accès réservé au mainteneur »**, filtrée par API
+   via `event.resource_server.identifier`. Comportement en vigueur depuis le
+   27/11/2026 (décision d'ouvrir le pont à tout compte vérifié) :
+   - un e-mail vérifié est exigé partout ;
    - l'API historique reste réservée au mainteneur ;
-   - l'API du pont accepte en plus les e-mails vérifiés du secret d'Action
-     `CONTACTS_PONT` ;
+   - l'API du pont accepte **tout compte dont l'e-mail est vérifié**, sauf les
+     adresses du secret d'Action `BLOQUES_PONT` (liste de blocage). Cette
+     liste remplace la liste blanche `CONTACTS_PONT`, abandonnée ;
    - toute autre API est refusée par défaut.
 
-   À déployer après la création de l'API.
+   Les inscriptions (connexion base de données) sont ouvertes. À déployer après
+   la création de l'API.
 4. **Applications → Create Application → Machine to Machine** :
    - autoriser *Auth0 Management API* avec les seules portées `read:users` et
      `update:users_app_metadata` ;

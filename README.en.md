@@ -64,14 +64,24 @@ references. Neither case measures the effect of this skill: see
 
 ### In claude.ai or the Claude app (tools included)
 
-1. Add a custom connector at
-   `https://droit-francais-skill.onrender.com/mcp`.
-2. In its *Advanced settings*, enter `UydR0hHVgqArHoQpoonkYUN1vSLfaptD`
-   as the "OAuth Client ID" and leave the secret empty.
-3. Sign in, then ask a legal question.
+1. Create an application on [PISTE](https://piste.gouv.fr), subscribed to
+   Légifrance and Judilibre in production.
+2. Add a **custom connector** at
+   `https://droit-francais-pont.onrender.com/mcp`. Do not choose the automatic
+   connection: it fails.
+3. Under "OAuth client", choose "Use your own OAuth client", enter the Client
+   ID `UydR0hHVgqArHoQpoonkYUN1vSLfaptD` and leave the secret empty.
+4. Sign in with an account whose e-mail is verified.
+5. Ask "configure my PISTE keys": the `configurer_cles_piste` tool returns a
+   single-use link, valid for 10 minutes, where you enter the application's
+   keys. The secret never goes through the conversation.
 
-Nothing to install: the service holds its own official keys, with a per-user
-quota. Details and troubleshooting: [OAuth guide (in French)](docs/oauth.md).
+Every step, with the PISTE screens and the pitfalls to avoid, is detailed in
+the [step-by-step guide (in French)](docs/guide-pont.md).
+
+Each user consumes their own PISTE quota. The original service
+`droit-francais-skill.onrender.com` is reserved for the maintainer. Details
+and troubleshooting: [OAuth guide (in French)](docs/oauth.md).
 
 ### In Claude Code (the method)
 
@@ -172,11 +182,12 @@ Journal officiel are authoritative. See the [terms of use](docs/terms-of-use.md)
 
 ## Project status
 
-| Component | Status on 25 October 2026 | Detail |
+| Component | Status on 1 December 2026 | Detail |
 |---|---|---|
 | Skill | 3.7.0, published (tag `skill-v3.7.0`) | Stable method, can be installed on its own |
-| Hosted service | Twelve tools exposed to the Claude connector | OAuth sign-in verified in claude.ai |
-| Claude Code and Codex plugins | Candidate 0.9.0, unpublished | Claude Code and ChatGPT OAuth in progress ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88), [#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |
+| Public service (bridge) | Each user's own PISTE keys, open to any verified account since 27/11/2026 | Full flow verified on 26/11/2026 with the maintainer's account |
+| Original service | Twelve tools exposed to the Claude connector, maintainer's keys | Reserved for the maintainer |
+| Claude Code and Codex plugins | Candidate 0.9.1, unpublished | Linked to the bridge, Claude Code sign-in to be verified ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)); ChatGPT OAuth in progress ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |
 
 ## Measuring quality
 

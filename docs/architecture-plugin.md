@@ -160,6 +160,9 @@ de distribution de l'étape 4 : aucune URL distante n'est inventée dans le dép
   du dépôt côté utilisateur. Depuis la 0.8.3, cette déclaration n'existe plus
   qu'à un seul endroit : le `.mcp.json` de la racine, que Claude Code reprend
   automatiquement pour un plugin. Le manifeste ne la duplique plus.
+- **Mise à jour du 01/12/2026 (0.9.1)** : cette déclaration vise désormais le
+  pont `https://droit-francais-pont.onrender.com/mcp`, avec un client OAuth
+  public et un port de retour fixe. Le plugin Codex lit le même fichier.
 - Le lancement local (`python mcp_server/server.py`) reste disponible pour le
   développement et l'auto-hébergement, documenté dans `docs/mcp-app.md`.
 - `.claude-plugin/marketplace.json` (source `./`) fait du dépôt son propre

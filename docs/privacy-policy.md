@@ -1,6 +1,6 @@
 # Politique de confidentialité — Droit français
 
-Dernière mise à jour : 27 octobre 2026
+Dernière mise à jour : 1er décembre 2026
 
 ## Responsable et contact
 
@@ -65,8 +65,9 @@ Selon l'opération demandée, les données nécessaires sont transmises :
 - à Auth0 (Okta), fournisseur d'authentification retenu par l'éditeur : il
   authentifie l'utilisateur avant tout accès aux outils, le cas échéant par une
   connexion Google promue au niveau du domaine, puis délivre le jeton dont le
-  serveur lit l'identifiant de sujet ; aucune requête juridique ni aucune clé
-  PISTE ne lui est transmise ;
+  serveur lit l'identifiant de sujet ; aucune requête juridique ne lui est
+  transmise, ni aucune clé PISTE, sauf les clés chiffrées du service à clés
+  personnelles décrit plus bas ;
 - à Render Services, Inc., hébergeur du serveur MCP, actuellement déployé dans
   la région de Francfort ;
 - à PISTE/DILA pour les recherches Légifrance ;
@@ -78,8 +79,11 @@ demande contraire du fournisseur de l'API, le contenu des requêtes. Les
 recherches transmises à Légifrance ou à Judilibre peuvent donc être visibles de
 l'AIFE ; l'éditeur ne maîtrise pas cette collecte.
 
-Les clés d'accès PISTE sont conservées côté serveur. Elles ne sont ni demandées
-à l'utilisateur, ni renvoyées dans les réponses du plugin.
+Pour le service historique, les clés d'accès PISTE de l'éditeur sont conservées
+côté serveur. Elles ne sont ni demandées à l'utilisateur, ni renvoyées dans les
+réponses. À partir de la version 0.9.1, les plugins Claude Code et Codex
+utilisent le service à clés personnelles décrit plus bas : l'utilisateur y
+enregistre ses propres clés PISTE.
 
 Render est un prestataire établi aux États-Unis. Son accord de traitement des
 données décrit les garanties contractuelles applicables aux transferts. Le
@@ -145,6 +149,11 @@ de cassation.
 Ce second service n'utilise aucune clé PISTE du mainteneur. Chaque utilisateur
 se connecte par OAuth, puis saisit **une fois**, sur la page `/compte` du
 service, l'identifiant et le secret de sa propre application PISTE.
+
+L'inscription est ouverte : tout compte dont l'adresse e-mail est vérifiée
+peut se connecter. Le compte (adresse e-mail et, pour un compte par e-mail,
+mot de passe haché) est géré par Auth0, prestataire d'identité du mainteneur.
+Le mainteneur peut bloquer un compte en cas d'abus.
 
 - Les clés sont vérifiées auprès de PISTE, puis **chiffrées** (AES-256-GCM) par
   le serveur.
