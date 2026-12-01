@@ -64,14 +64,25 @@ références. Ni l'un ni l'autre ne mesure l'effet de ce skill : voir
 
 ### Dans claude.ai ou l'application Claude (outils inclus)
 
-1. Ajouter un connecteur personnalisé à l'adresse
-   `https://droit-francais-skill.onrender.com/mcp`.
-2. Dans ses *Advanced settings*, saisir `UydR0hHVgqArHoQpoonkYUN1vSLfaptD`
-   comme « OAuth Client ID » et laisser le secret vide.
-3. Se connecter, puis poser une question juridique.
+1. Créer une application sur [PISTE](https://piste.gouv.fr), abonnée à
+   Légifrance et à Judilibre en production.
+2. Ajouter un **connecteur personnalisé** à l'adresse
+   `https://droit-francais-pont.onrender.com/mcp`. Ne pas choisir la connexion
+   automatique : elle échoue.
+3. Sous « Client OAuth », choisir « Utiliser votre propre client OAuth »,
+   saisir l'ID client `UydR0hHVgqArHoQpoonkYUN1vSLfaptD` et laisser le secret
+   vide.
+4. Se connecter avec un compte dont l'e-mail est vérifié.
+5. Demander « configure mes clés PISTE » : l'outil `configurer_cles_piste`
+   renvoie un lien à usage unique, valable 10 minutes, où saisir les clés de
+   l'application. Le secret ne passe pas par la conversation.
 
-Rien à installer : le service porte ses propres clés officielles, avec un quota
-par utilisateur. Détails et dépannage : [guide OAuth](docs/oauth.md).
+Chaque étape, avec les écrans PISTE et les pièges à éviter, est détaillée dans
+le [guide pas à pas](docs/guide-pont.md).
+
+Chaque utilisateur consomme son propre quota PISTE. Le service historique
+`droit-francais-skill.onrender.com` est réservé au mainteneur. Détails et
+dépannage : [guide OAuth](docs/oauth.md).
 
 ### Dans Claude Code (la méthode)
 
@@ -174,11 +185,12 @@ publications signées au Journal officiel font foi. Voir les
 
 ## État du projet
 
-| Composant | État au 25 octobre 2026 | Détail |
+| Composant | État au 1er décembre 2026 | Détail |
 |---|---|---|
 | Skill | 3.7.0, publié (étiquette `skill-v3.7.0`) | Méthode stable, installable seule |
-| Service hébergé | Douze outils exposés au connecteur Claude | Connexion OAuth vérifiée dans claude.ai |
-| Plugins Claude Code et Codex | Candidat 0.9.0, non publié | OAuth Claude Code et ChatGPT en cours ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88), [#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |
+| Service public (pont) | Clés PISTE de chaque utilisateur, ouvert à tout compte vérifié depuis le 27/11/2026 | Parcours complet vérifié le 26/11/2026 avec le compte du mainteneur |
+| Service historique | Douze outils exposés au connecteur Claude, clés du mainteneur | Réservé au mainteneur |
+| Plugins Claude Code et Codex | Candidat 0.9.1, non publié | Relié au pont, connexion Claude Code à vérifier ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)) ; OAuth ChatGPT en cours ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |
 
 ## Mesure de la qualité
 

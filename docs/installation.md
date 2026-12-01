@@ -15,7 +15,7 @@ sur une copie locale des fichiers du dépôt, pas sur l'acquisition GitHub,
 la mise à niveau vers une autre version, une nouvelle session ou OAuth.
 Voir les [preuves et limites du correctif](correctifs-pr115.md).
 
-Le noyau présent dans le dépôt est 3.7.0 ; le plugin 0.9.0 est un candidat.
+Le noyau présent dans le dépôt est 3.7.0 ; le plugin 0.9.1 est un candidat.
 La dernière release plugin relevée lors de l'audit porte le numéro 0.7.0.
 Une installation depuis main prend le candidat, pas une release stable figée.
 Pour une recette reproductible, noter le commit et la version réellement installés.
@@ -26,33 +26,49 @@ Pour une recette reproductible, noter le commit et la version réellement instal
   avec une recherche web sur sources officielles si le client permet cet accès.
   Sans moyen de vérification, la réponse doit expliciter cette limite.
 - **Plugin du dépôt** : méthode et serveur MCP distant annoncé par la racine
-  .mcp.json. Python et PISTE ne sont pas nécessaires sur le poste, mais OAuth
-  reste nécessaire pour les outils.
+  .mcp.json, soit le pont depuis la 0.9.1. Python n'est pas nécessaire sur le
+  poste. Pour les outils, il faut une connexion OAuth et **ses propres clés
+  PISTE**, enregistrées sur le pont.
 - **Serveur local** : Python, dépendances MCP et identifiants PISTE nécessaires.
   Les treize outils du candidat ne sont pas automatiquement ceux du service distant.
 
 ## claude.ai et application Claude
 
-Voie vérifiée le 16 septembre 2026. Le serveur d'autorisation n'accepte pas
-l'enregistrement automatique de nouveaux clients : la connexion passe par un
-client prédéfini.
+Voie vérifiée de bout en bout le 26/11/2026 avec le compte du mainteneur, sur
+le web et sur smartphone. Le
+serveur d'autorisation n'accepte pas l'enregistrement automatique de nouveaux
+clients : la connexion passe par un client prédéfini. Le service public est le
+pont, ouvert depuis le 27/11/2026 à tout compte dont l'e-mail est vérifié ; le
+service historique `droit-francais-skill.onrender.com` est réservé au
+mainteneur.
 
 1. Ajouter un connecteur personnalisé à l'adresse
-   `https://droit-francais-skill.onrender.com/mcp`.
-2. Ouvrir ses *Advanced settings*, saisir `UydR0hHVgqArHoQpoonkYUN1vSLfaptD`
-   dans « OAuth Client ID » et laisser le secret vide. Sans cet identifiant,
-   la connexion échoue.
-3. Se connecter, puis vérifier qu'une lecture d'article renvoie un identifiant.
+   `https://droit-francais-pont.onrender.com/mcp`.
+2. Sous « Client OAuth », choisir « Utiliser votre propre client OAuth »,
+   saisir l'ID client `UydR0hHVgqArHoQpoonkYUN1vSLfaptD` et laisser le secret
+   vide (libellés de l'aide Claude lue le 30/11/2026). Sans cet identifiant,
+   la connexion échoue avec « Impossible de s'enregistrer auprès du service de
+   connexion » : supprimer le connecteur et le recréer.
+3. Se connecter avec un compte dont l'e-mail est vérifié.
+4. Demander « configure mes clés PISTE » et saisir, sur le lien renvoyé par
+   `configurer_cles_piste`, les clés de sa propre application PISTE.
+5. Vérifier qu'une lecture d'article renvoie un identifiant.
+
+Le [guide pas à pas](guide-pont.md) détaille chaque écran de PISTE et de
+Claude, et les pièges à éviter (application sandbox créée d'office, API Key au
+lieu des identifiants OAuth, connexion automatique).
 
 Voir le [guide OAuth](oauth.md) § 4 pour le détail et le dépannage.
 
 ## Claude Code
 
-> **Connexion OAuth bloquée pour une installation neuve du plugin** : le
-> client prédéfini et le callback restent à configurer
+> **Connexion OAuth à vérifier de bout en bout** : depuis la 0.9.1, le plugin
+> vise le pont et déclare son client public et son port de retour. Auth0
+> accepte cette adresse de retour (contrôle du 01/12/2026, sans connexion). La
+> connexion complète depuis une installation neuve n'est pas encore prouvée
 > ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)).
-> L'installation du paquet et le chargement de la méthode peuvent être
-> vérifiés séparément ; ils ne donnent pas accès aux outils distants.
+> Une installation 0.9.0 ou plus ancienne vise encore le service historique :
+> la mettre à jour.
 
 Installation depuis la marketplace du dépôt :
 
@@ -97,7 +113,7 @@ Pour tester une branche de recette, remplacer la source GitHub par son
 checkout absolu, ou figer la source Git avec --ref COMMIT.
 
 Le catalogue indique l'origine, le nom et la politique d'installation. La
-version 0.9.0 et la description du plugin se trouvent dans
+version 0.9.1 et la description du plugin se trouvent dans
 .codex-plugin/plugin.json, conformément aux exemples officiels OpenAI ;
 elles ne sont pas dupliquées dans les entrées du catalogue. Le chemin ./
 est relatif à la racine de la marketplace, pas à .agents/plugins/.

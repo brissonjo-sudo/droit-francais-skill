@@ -11,6 +11,20 @@ conservés tels quels pour ne pas casser les liens publiés.
 
 ---
 
+### [Non publié : plugin 0.9.1, connexion au pont] - 2026-12-01
+
+Concerne le plugin ; le skill reste en 3.7.0. Aucune mesure modèle.
+
+- **Changement cassant** : le `.mcp.json` du plugin (Claude Code et Codex) vise
+  `https://droit-francais-pont.onrender.com/mcp` au lieu du service historique,
+  réservé au mainteneur. Chaque utilisateur se connecte avec un compte à e-mail
+  vérifié et enregistre **ses propres clés PISTE** (voir `docs/guide-pont.md`).
+- Il déclare un client OAuth public et un port de retour fixe (44956), sans
+  secret, comme le plugin collectivite-territoriale. Issue 88 : préparée, pas
+  close. La connexion complète depuis Claude Code et Codex reste à vérifier.
+- Manifestes et `SERVER_VERSION` en 0.9.1 : Claude Code garde la version
+  installée tant que ce numéro ne change pas. Aucun autre changement du serveur.
+
 ### [3.7.0] — 2026-11-24
 
 Publiée le 2026-11-26 (étiquette `skill-v3.7.0`) ; aucune mesure modèle.
