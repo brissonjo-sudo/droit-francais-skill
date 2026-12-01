@@ -76,7 +76,7 @@ NEW_CALLERS = RequestGovernor(
     SETTINGS.queue_timeout_seconds,
 )
 
-SERVER_VERSION = "0.9.0"
+SERVER_VERSION = "0.9.1"
 
 
 def _load_suppression_list() -> int:

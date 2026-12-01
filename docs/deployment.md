@@ -2,8 +2,9 @@
 
 ## État de cette étape
 
-**Candidat local v0.9.0 — non déployé** : l'extension à douze outils est en
-préparation dans [livraison-0.9.0.md](livraison-0.9.0.md). Les observations
+**Candidat local v0.9.1 — non déployé** : la 0.9.1 relie le plugin au pont
+(01/12/2026), sans autre changement du serveur. La préparation de l'extension à
+douze outils est décrite dans [livraison-0.9.0.md](livraison-0.9.0.md). Les observations
 datées ci-dessous concernent le service antérieur à six outils et ne valident
 pas les nouvelles consultations. Ne pas exécuter le déploiement sans accord.
 
