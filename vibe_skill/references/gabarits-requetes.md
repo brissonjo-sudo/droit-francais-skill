@@ -34,6 +34,8 @@ le texte.
 > **Judilibre ne couvre ni le Conseil d'État ni le Conseil
 > constitutionnel** : pour ces deux juridictions, `ceta` / `constit` sont
 > la seule voie outillée.
+> Avec le connecteur MCP, la séquence nominale pour un article codifié
+> est décrite au **§ 3 bis**.
 > Les requêtes `web_fetch`/`web_search` ci-dessous restent la **voie de
 > repli** lorsque l'API n'est pas accessible — ordre normé à l'**étape 2**
 > du SKILL.md (*échelle de récupération*), qui est le seul lieu
@@ -96,6 +98,34 @@ Ou via la recherche :
 ```
 web_search("site:legifrance.gouv.fr \"L. 2212-2\" CGCT vigueur 2024")
 ```
+
+---
+
+## 3 bis. Voie outillée — séquence nominale pour un article codifié
+
+Avec le connecteur MCP, dans cet ordre (le script `scripts/legifrance.py`
+suit la même séquence : `search`, puis `article`) :
+
+1. `search_articles(number=…, code=…)` : `code` est le libellé officiel
+   **complet** du code (« Code général des collectivités territoriales »,
+   pas le sigle) et `number` le numéro avec sa lettre de partie. Sans `code`,
+   le résultat mêle les articles homonymes de plusieurs codes ; un résultat
+   vide pour un texte non codifié renvoie au § 4 bis. Relever l'identifiant
+   `LEGIARTI` de l'article dont le numéro et le code correspondent.
+2. `get_article(id=…)` sur cet identifiant : seul ce texte reçu prouve le
+   contenu, le résultat de recherche ne fait qu'identifier l'article.
+3. Contrôler dans `metadata` : `applicable_at_as_of_date`, les bornes
+   `version_start_date` / `version_end_date` et `legal_status`. `verified`
+   atteste la source, pas la vigueur. `true` : applicable à la date évaluée (vérifier le droit transitoire) ;
+   `false` : non applicable, chercher la bonne version ; `null` ou champ absent : applicabilité non confirmée.
+
+**Date de référence.** Sans paramètre `date`, le serveur évalue à sa date du
+jour. Pour une autre date (faits passés, acte ou scrutin futur), passer la
+**même** date (`AAAA-MM-JJ`) à `search_articles` et à `get_article`, sinon la
+version trouvée est jugée à la date du jour. Un `caveat` lié à une date future ne
+prouve ni une version ni son entrée en vigueur. Dire « à venir » seulement si
+la version est confirmée et commence après aujourd'hui. `fetch` ne
+prend pas de date : pour une date autre qu'aujourd'hui, utiliser `get_article`.
 
 ---
 
@@ -282,3 +312,8 @@ Je refuse de citer ce texte sans vérification directe. Accéder manuellement à
 https://www.legifrance.gouv.fr/codes/article_lc/[identifiant si connu]
 ou : https://www.legifrance.gouv.fr/search/all?query=[référence]
 ```
+
+Texte publié au Journal officiel mais introuvable par les outils : demander à
+l'utilisateur le PDF ou l'adresse du JO. Si la récupération reste impossible,
+n'en restituer qu'une lecture descriptive, sans conclusion juridique
+(`sources-autorisees.md`, « Document fourni par l'utilisateur »).

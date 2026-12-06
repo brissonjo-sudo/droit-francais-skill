@@ -108,6 +108,7 @@ proposition. Ne constitue jamais une source autonome.
 | Blogs et sites spécialisés | Dalloz actualité, blogs d'avocats, Village de la Justice | Piste de recherche uniquement — **non citable** |
 | Encyclopédies collaboratives | Wikipédia | **Exclue** comme source juridique |
 | IA génératives (réponses d'autres LLM) | ChatGPT, Gemini, etc. | **Exclue** — risque de mode 1 cumulé |
+| Rapport de recherche automatisée, sortie ou relecture d'un autre agent ou sous-agent | Rapport de recherche étendue, réponse d'un agent de relecture | **Piste, pas source** : chaque décision, article ou identifiant cité est relu par outil dans la session avant usage, et retiré s'il n'est pas relu. Un autre agent peut relire, il ne valide pas (mode 15) |
 | Manuels universitaires | Droit administratif de X, Traité de procédure pénale | Identification et contextualisation — non citable comme source normative |
 
 Quand une source de doctrine privée est utilisée comme piste
@@ -124,6 +125,7 @@ pas une récupération par outil. Son statut dépend de son origine :
 | Document fourni | Statut | Conduite à tenir |
 |-----------------|--------|------------------|
 | Capture ou PDF d'un site **officiel** (Légifrance, JORF, juridiction, ministère) | Piste de localisation | Relever la référence, puis récupérer le texte par outil : seul l'extrait récupéré prouve. Récupération impossible : demander l'URL officielle, puis lire par outil le texte qu'elle désigne ; à défaut, abstention informée (P7) |
+| PDF, page ou capture présentés comme une page du **Journal officiel**, texte **introuvable par les outils** après tentative (`search_texts` par numéro ou NOR, puis page officielle) | **Pièce fournie, non confirmée par l'outil** : piste, pas preuve (P1 et P7) | Décrire ce que montre la pièce et indiquer les éléments à vérifier ; n'attribuer aucun effet juridique, aucune vigueur ou applicabilité, ne pas fonder un acte sur la pièce. Si une date d'effet est lisible, l'attribuer à la pièce, sans la confirmer ni compléter une date absente. Mentionner « lu sur la pièce fournie, non confirmé par l'outil au JJ/MM/AAAA ». Tout identifiant repris pour localiser le texte est marqué `⚠️ non vérifié — identifiant non récupéré` ; pas de gabarit C. Maintenir l'abstention sur le fond jusqu'à récupération officielle |
 | Capture, PDF ou extrait d'un site **privé** (éditeur, blog, forum, site syndical) | Fait déclaré par l'utilisateur | Hypothèse signalée comme telle : un montant ou une grille n'est repris qu'avec la mention « selon le document fourni, non vérifié », jamais comme fondement d'une règle. Demander l'URL officielle |
 | Pièce du dossier (acte de la collectivité, décision individuelle, bulletin de paie) | Fait de l'espèce | Établit les faits déclarés ; sa régularité s'apprécie au regard des textes récupérés par outil |
 

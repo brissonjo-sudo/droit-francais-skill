@@ -11,6 +11,30 @@ conservés tels quels pour ne pas casser les liens publiés.
 
 ---
 
+### [Non publié : skill 3.7.1, retour d'expérience terrain] - 2026-12-07
+
+Concerne le skill (références seulement) ; `SKILL.md` et la version déclarée
+(3.7.0) sont inchangés. Aucune règle de droit ajoutée, aucun mode d'erreur
+ajouté ni renommé. Aucune mesure modèle.
+
+- `gabarits-requetes.md` : § 3 bis, séquence outillée pour un article
+  codifié (`search_articles` avec code et numéro, `get_article` par
+  identifiant, contrôle de `applicable_at_as_of_date`) ; paramètre de date,
+  y compris future, à passer aux deux outils ; `fetch` sans date. Patterns
+  de refus : demander le PDF ou l'adresse du Journal officiel.
+- `checklist-vigueur.md`, point 5 : date de référence autre qu'aujourd'hui
+  ou future ; distinguer avertissement, applicabilité et début de version.
+- `modes-erreur.md`, modes 4 et 12 : numéro d'article d'une source
+  secondaire contrôlé sur le texte primaire ; chapitre ou titre parcouru en
+  entier avant de conclure qu'un mécanisme est introuvable.
+- `sources-autorisees.md` : statut « pièce fournie, non confirmée par
+  l'outil » pour un texte du Journal officiel pas encore accessible par les
+  outils (lecture descriptive, abstention sur le fond) ; rapport de
+  recherche automatisée ou sortie d'un autre agent = piste à relire par outil.
+- Copies `grok_skill/` et `vibe_skill/` alignées ; correspondance
+  `tests/fixtures/rj-correspondance.csv` recalée (numéros de ligne seuls).
+  `gemini_skill/` et `manus_skill/`, adaptations manuelles, non modifiées.
+
 ### [Non publié : plugin 0.9.1, connexion au pont] - 2026-12-01
 
 Concerne le plugin ; le skill reste en 3.7.0. Aucune mesure modèle.

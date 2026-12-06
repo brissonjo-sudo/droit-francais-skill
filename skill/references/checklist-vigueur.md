@@ -107,6 +107,15 @@ date de référence n'est pas aujourd'hui. Relever la version dont
 les textes de `modified_by`. Si `modifications_available` vaut `false`,
 compléter par la fiche Légifrance ci-dessous.
 
+**Date de référence autre qu'aujourd'hui, y compris future** (scrutin, date
+d'effet d'un acte en préparation) : passer cette date (`AAAA-MM-JJ`)
+à `search_articles`, à `get_article` et à `get_text`, pas seulement à
+`get_article_history`, sinon l'applicabilité est évaluée à la date du
+jour du serveur. Un `caveat` de date future ne confirme pas une version.
+Vérifier l'applicabilité et les bornes : dire « à venir » seulement si un début
+postérieur à aujourd'hui est établi (voir « Vacatio legis »). Séquence complète :
+`gabarits-requetes.md`, § 3 bis.
+
 **Sur la fiche Légifrance :**
 1. Vérifier l'onglet « Versions » ou « Historique ».
 2. Confirmer qu'aucune modification n'est intervenue entre la date
