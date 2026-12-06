@@ -111,9 +111,9 @@ compléter par la fiche Légifrance ci-dessous.
 d'effet d'un acte en préparation) : passer cette date (`AAAA-MM-JJ`)
 à `search_articles`, à `get_article` et à `get_text`, pas seulement à
 `get_article_history`, sinon l'applicabilité est évaluée à la date du
-jour du serveur. Une date postérieure à aujourd'hui renvoie un champ `caveat`
-(version future ou inexistante) : signaler la version comme à venir
-(« Vacatio legis », ci-dessous) et non comme en vigueur. Séquence complète :
+jour du serveur. Un `caveat` de date future ne confirme pas une version.
+Vérifier l'applicabilité et les bornes : dire « à venir » seulement si un début
+postérieur à aujourd'hui est établi (voir « Vacatio legis »). Séquence complète :
 `gabarits-requetes.md`, § 3 bis.
 
 **Sur la fiche Légifrance :**

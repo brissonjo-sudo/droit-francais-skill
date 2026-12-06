@@ -116,15 +116,15 @@ suit la même séquence : `search`, puis `article`) :
    contenu, le résultat de recherche ne fait qu'identifier l'article.
 3. Contrôler dans `metadata` : `applicable_at_as_of_date`, les bornes
    `version_start_date` / `version_end_date` et `legal_status`. `verified`
-   atteste la source, pas la vigueur. Valeur `false` : version non applicable
-   à la date évaluée, ne pas la citer comme en vigueur.
+   atteste la source, pas la vigueur. `true` : applicable à la date évaluée (vérifier le droit transitoire) ;
+   `false` : non applicable, chercher la bonne version ; `null` ou champ absent : applicabilité non confirmée.
 
 **Date de référence.** Sans paramètre `date`, le serveur évalue à sa date du
 jour. Pour une autre date (faits passés, acte ou scrutin futur), passer la
 **même** date (`AAAA-MM-JJ`) à `search_articles` et à `get_article`, sinon la
-version trouvée est jugée à la date du jour. Pour une date future, le
-champ `caveat` signale une version à venir ou inexistante : la présenter
-comme telle (vacatio legis, voir la checklist de vigueur). `fetch` ne
+version trouvée est jugée à la date du jour. Un `caveat` lié à une date future ne
+prouve ni une version ni son entrée en vigueur. Dire « à venir » seulement si
+la version est confirmée et commence après aujourd'hui. `fetch` ne
 prend pas de date : pour une date autre qu'aujourd'hui, utiliser `get_article`.
 
 ---
@@ -314,6 +314,6 @@ ou : https://www.legifrance.gouv.fr/search/all?query=[référence]
 ```
 
 Texte publié au Journal officiel mais introuvable par les outils : demander à
-l'utilisateur le PDF ou l'adresse du JO, à exploiter selon le statut « pièce
-fournie, non confirmée par l'outil » (`sources-autorisees.md`, « Document
-fourni par l'utilisateur »).
+l'utilisateur le PDF ou l'adresse du JO. Si la récupération reste impossible,
+n'en restituer qu'une lecture descriptive, sans conclusion juridique
+(`sources-autorisees.md`, « Document fourni par l'utilisateur »).

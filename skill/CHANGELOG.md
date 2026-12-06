@@ -23,13 +23,13 @@ ajouté ni renommé. Aucune mesure modèle.
   y compris future, à passer aux deux outils ; `fetch` sans date. Patterns
   de refus : demander le PDF ou l'adresse du Journal officiel.
 - `checklist-vigueur.md`, point 5 : date de référence autre qu'aujourd'hui
-  ou future, version signalée comme à venir.
+  ou future ; distinguer avertissement, applicabilité et début de version.
 - `modes-erreur.md`, modes 4 et 12 : numéro d'article d'une source
   secondaire contrôlé sur le texte primaire ; chapitre ou titre parcouru en
   entier avant de conclure qu'un mécanisme est introuvable.
 - `sources-autorisees.md` : statut « pièce fournie, non confirmée par
   l'outil » pour un texte du Journal officiel pas encore accessible par les
-  outils (exception bornée, identifiants marqués non vérifiés) ; rapport de
+  outils (lecture descriptive, abstention sur le fond) ; rapport de
   recherche automatisée ou sortie d'un autre agent = piste à relire par outil.
 - Copies `grok_skill/` et `vibe_skill/` alignées ; correspondance
   `tests/fixtures/rj-correspondance.csv` recalée (numéros de ligne seuls).
