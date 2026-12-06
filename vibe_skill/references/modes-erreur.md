@@ -12,6 +12,11 @@
    ignorée.
 3. **Confusion de versions** — rédactions ancienne et actuelle mélangées.
 4. **Confusion d'articles voisins** — ex. R317-8 vs L317-4 C. route.
+   Un numéro donné par une source secondaire (guide, modèle de convention,
+   page de vulgarisation ou foire aux questions, y compris officielle) est une
+   piste : le contrôler sur le texte primaire avant de le reprendre, en
+   lisant l'article et ses voisins ; retenir celui dont le texte porte la
+   règle et signaler l'écart, sans corriger en silence un document tiers.
 5. **Raisonnement par analogie non vérifié**.
 6. **Confusion doctrine / texte** — blog d'avocat pris pour position
    juridictionnelle.
@@ -22,6 +27,11 @@
 11. **Oubli des dispositions transitoires** d'une réforme.
 12. **Oubli des renvois normatifs** — article → décret → définition
     renvoyée non suivie jusqu'à sa source ultime.
+    Avant d'écrire qu'un mécanisme est « introuvable » ou « non prévu »,
+    parcourir la structure du chapitre ou du titre entier (`get_section` sur
+    la section parente, ou la table des matières du code) : un même sujet
+    peut être réparti sur plusieurs séries d'articles (définitions,
+    conditions, procédure, dérogations).
 13. **Inversion logique cumulatif / alternatif** — « et » devenu « ou ».
 14. **Faux positif textuel** — article réel mais juridiquement non
     pertinent ; ou texte réel mobilisé pour la mauvaise fonction

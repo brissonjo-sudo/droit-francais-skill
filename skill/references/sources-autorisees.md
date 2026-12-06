@@ -108,6 +108,7 @@ proposition. Ne constitue jamais une source autonome.
 | Blogs et sites spécialisés | Dalloz actualité, blogs d'avocats, Village de la Justice | Piste de recherche uniquement — **non citable** |
 | Encyclopédies collaboratives | Wikipédia | **Exclue** comme source juridique |
 | IA génératives (réponses d'autres LLM) | ChatGPT, Gemini, etc. | **Exclue** — risque de mode 1 cumulé |
+| Rapport de recherche automatisée, sortie ou relecture d'un autre agent ou sous-agent | Rapport de recherche étendue, réponse d'un agent de relecture | **Piste, pas source** : chaque décision, article ou identifiant cité est relu par outil dans la session avant usage, et retiré s'il n'est pas relu. Un autre agent peut relire, il ne valide pas (mode 15) |
 | Manuels universitaires | Droit administratif de X, Traité de procédure pénale | Identification et contextualisation — non citable comme source normative |
 
 Quand une source de doctrine privée est utilisée comme piste
@@ -124,6 +125,7 @@ pas une récupération par outil. Son statut dépend de son origine :
 | Document fourni | Statut | Conduite à tenir |
 |-----------------|--------|------------------|
 | Capture ou PDF d'un site **officiel** (Légifrance, JORF, juridiction, ministère) | Piste de localisation | Relever la référence, puis récupérer le texte par outil : seul l'extrait récupéré prouve. Récupération impossible : demander l'URL officielle, puis lire par outil le texte qu'elle désigne ; à défaut, abstention informée (P7) |
+| PDF, page ou capture du **Journal officiel** d'un texte publié mais **introuvable par les outils** après tentative (pas encore indexé : `search_texts` par numéro ou NOR, puis page Légifrance) | **Pièce fournie, non confirmée par l'outil** (exception à la première ligne, limitée à ce cas) | Lire et exploiter la pièce. Relever nature, numéro, date de publication et **date d'entrée en vigueur lue dans le texte** (vacatio legis incluse). La réponse indique le statut : « lu sur la pièce fournie, non confirmé par l'outil au JJ/MM/AAAA », jamais « vérifié sur la source officielle ». Les identifiants relevés portent la marque `⚠️ non vérifié — identifiant non récupéré` (pas de gabarit C) ; relancer l'outil plus tard pour confirmer, sans présumer que le texte consolidé sera identique |
 | Capture, PDF ou extrait d'un site **privé** (éditeur, blog, forum, site syndical) | Fait déclaré par l'utilisateur | Hypothèse signalée comme telle : un montant ou une grille n'est repris qu'avec la mention « selon le document fourni, non vérifié », jamais comme fondement d'une règle. Demander l'URL officielle |
 | Pièce du dossier (acte de la collectivité, décision individuelle, bulletin de paie) | Fait de l'espèce | Établit les faits déclarés ; sa régularité s'apprécie au regard des textes récupérés par outil |
 
