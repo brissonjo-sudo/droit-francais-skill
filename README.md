@@ -187,7 +187,7 @@ publications signées au Journal officiel font foi. Voir les
 
 | Composant | État au 1er décembre 2026 | Détail |
 |---|---|---|
-| Skill | 3.7.0, publié (étiquette `skill-v3.7.0`) | Méthode stable, installable seule |
+| Skill | 3.7.1, publié (étiquette `skill-v3.7.1`) | Méthode stable, installable seule |
 | Service public (pont) | Clés PISTE de chaque utilisateur, ouvert à tout compte vérifié depuis le 27/11/2026 | Parcours complet vérifié le 26/11/2026 avec le compte du mainteneur |
 | Service historique | Douze outils exposés au connecteur Claude, clés du mainteneur | Réservé au mainteneur |
 | Plugins Claude Code et Codex | Candidat 0.9.1, non publié | Relié au pont, connexion Claude Code à vérifier ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)) ; OAuth ChatGPT en cours ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |

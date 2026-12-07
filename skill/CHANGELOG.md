@@ -11,11 +11,13 @@ conservés tels quels pour ne pas casser les liens publiés.
 
 ---
 
-### [Non publié : skill 3.7.1, retour d'expérience terrain] - 2026-12-07
+### [3.7.1] — 2026-12-07
 
-Concerne le skill (références seulement) ; `SKILL.md` et la version déclarée
-(3.7.0) sont inchangés. Aucune règle de droit ajoutée, aucun mode d'erreur
-ajouté ni renommé. Aucune mesure modèle.
+Correctif (références seulement), issu d'un retour d'expérience terrain.
+Étiquette `skill-v3.7.1` à poser à la fusion ; aucune mesure modèle. Le
+noyau et les quatre déclinaisons (Gemini, Grok, Manus, Vibe) passent en
+3.7.1. Aucune règle de droit ajoutée, aucun mode d'erreur ajouté ni renommé :
+principes, étapes, modules et 18 modes inchangés.
 
 - `gabarits-requetes.md` : § 3 bis, séquence outillée pour un article
   codifié (`search_articles` avec code et numéro, `get_article` par
@@ -33,7 +35,8 @@ ajouté ni renommé. Aucune mesure modèle.
   recherche automatisée ou sortie d'un autre agent = piste à relire par outil.
 - Copies `grok_skill/` et `vibe_skill/` alignées ; correspondance
   `tests/fixtures/rj-correspondance.csv` recalée (numéros de ligne seuls).
-  `gemini_skill/` et `manus_skill/`, adaptations manuelles, non modifiées.
+  `gemini_skill/` et `manus_skill/`, adaptations manuelles : numéro de
+  version seul, contenu non modifié.
 
 ### [Non publié : plugin 0.9.1, connexion au pont] - 2026-12-01
 
