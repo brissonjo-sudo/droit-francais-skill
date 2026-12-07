@@ -182,9 +182,9 @@ Journal officiel are authoritative. See the [terms of use](docs/terms-of-use.md)
 
 ## Project status
 
-| Component | Status on 1 December 2026 | Detail |
+| Component | Status on 7 December 2026 | Detail |
 |---|---|---|
-| Skill | 3.7.0, published (tag `skill-v3.7.0`) | Stable method, can be installed on its own |
+| Skill | 3.7.1, untagged candidate | Published standalone version: 3.7.0 (tag `skill-v3.7.0`) |
 | Public service (bridge) | Each user's own PISTE keys, open to any verified account since 27/11/2026 | Full flow verified on 26/11/2026 with the maintainer's account |
 | Original service | Twelve tools exposed to the Claude connector, maintainer's keys | Reserved for the maintainer |
 | Claude Code and Codex plugins | Candidate 0.9.1, unpublished | Linked to the bridge, Claude Code sign-in to be verified ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)); ChatGPT OAuth in progress ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |

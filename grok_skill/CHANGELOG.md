@@ -1,5 +1,17 @@
 # Historique — recherche-juridique (grok)
 
+## 3.7.1-grok — 2026-12-07
+
+Port local du noyau 3.7.1 ; aucune recette réelle de la plateforme.
+Historique du noyau : dépôt amont, skill/CHANGELOG.md.
+
+Ajouté (références alignées mot pour mot sur le noyau) : séquence outillée
+pour un article codifié et date de référence (`gabarits-requetes.md` § 3 bis,
+`checklist-vigueur.md` point 5) ; contrôle d'un numéro d'article venu d'une
+source secondaire et parcours complet d'un chapitre (`modes-erreur.md`,
+modes 4 et 12) ; pièce du Journal officiel fournie et sortie d'un autre
+agent (`sources-autorisees.md`). Non rejoué sur la plateforme.
+
 ## 3.7.0-grok — 2026-11-26
 
 Port local du noyau 3.7.0 ; aucune recette réelle de la plateforme.

@@ -42,4 +42,5 @@ juridique embarquées ne sont pas actualisées par la publication.
 
 - [[index-recherche-juridique]] — navigation principale
 - [[recherche-juridique v3.6.0]] — version précédente
+- [[recherche-juridique v3.7.1]] — version suivante
 - [[procedure-compacte]] — étapes et critères de sortie
