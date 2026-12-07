@@ -134,4 +134,4 @@ print(response.text)
 
 ## Versionnement
 
-Le frontmatter porte `version: 3.7.1-gemini` et `base_version: 3.7.1`. Le numéro suit fidèlement le noyau de méthodologie juridique du dépôt.
+Le frontmatter porte `version: 3.7.1-gemini` et `base_version: 3.7.1`. La numérotation suit celle du noyau ; pour cette version, seules les métadonnées et les mentions de version ont changé. Les nouveaux gabarits et références du noyau 3.7.1 ne sont pas repris dans cette déclinaison et n'y ont pas été testés.
