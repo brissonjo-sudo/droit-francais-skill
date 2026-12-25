@@ -56,9 +56,15 @@ class Transport:
         try:
             async with asyncio.timeout_at(fin):
                 async with self.client.stream(method, url, content=encoded,
-                        headers={"x-goog-api-key": cle, "Content-Type": "application/json"}) as response:
+                        headers={"x-goog-api-key": cle, "Content-Type": "application/json",
+                                 "Accept-Encoding": "identity"}) as response:
                     if response.status_code != 200:
                         raise ErreurGemini(response.status_code)
+                    # MAX_BYTES n'est contrôlé qu'après décompression : un seul
+                    # bloc très compressé pourrait saturer la mémoire avant ce
+                    # contrôle (CVE-2026-142228, httpx <= 0.29.0, sans correctif).
+                    if response.headers.get("Content-Encoding", "identity").strip().lower() != "identity":
+                        raise ErreurGemini()
                     chunks, size = [], 0
                     async for chunk in response.aiter_bytes(chunk_size=65536):
                         if time.monotonic() >= fin:

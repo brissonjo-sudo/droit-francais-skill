@@ -1,5 +1,6 @@
 """Transport asynchrone exercé sans Google, réponse entière sous échéance."""
 import asyncio
+import gzip
 import json
 import sys
 import time
@@ -69,6 +70,33 @@ class GeminiHttpTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(gemini_http.ErreurGemini) as error:
             await t.appeler("secret-test", "gemini-3.8-flash", "countTokens", {}, echeance=time.monotonic()+1)
         self.assertEqual("isolation", error.exception.categorie)
+
+    async def test_reponse_compressee_refusee_avant_lecture(self):
+        class Corps(httpx.AsyncByteStream):
+            def __init__(self, contenu):
+                self.contenu, self.lu = contenu, False
+            async def __aiter__(self):
+                self.lu = True
+                yield self.contenu
+        requests = []
+        clair = json.dumps({"totalTokens": 123}).encode()
+        for encodage, contenu, accepte in (("gzip", gzip.compress(clair), False),
+                                           ("gzip, gzip", gzip.compress(gzip.compress(clair)), False),
+                                           ("identity", clair, True)):
+            with self.subTest(encodage=encodage):
+                corps = Corps(contenu)
+                async def handler(req):
+                    requests.append(req)
+                    return httpx.Response(200, stream=corps, headers={"Content-Encoding": encodage})
+                t = self.transport(handler)
+                appel = t.compter("secret-test", "gemini-3.8-flash", {}, echeance=time.monotonic()+1)
+                if accepte:
+                    self.assertEqual(123, await appel)
+                else:
+                    with self.assertRaises(gemini_http.ErreurGemini):
+                        await appel
+                self.assertEqual(accepte, corps.lu)
+                self.assertEqual("identity", requests[-1].headers["Accept-Encoding"])
 
     async def test_corps_lent_regulier_est_annule_et_ferme(self):
         class Lent(httpx.AsyncByteStream):
