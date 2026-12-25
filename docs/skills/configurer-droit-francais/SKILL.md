@@ -12,7 +12,8 @@ modifiée : arrêtez-vous et prévenez Jo.
 
 **Référence** : le [guide pas à pas](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/guide-pont.md)
 détaille chaque écran, avec des captures. En cas d'écart entre ce skill et le
-guide, le guide prévaut. Remettre ce lien à l'utilisateur dès le début.
+guide, le guide prévaut, **sauf sur les règles de sécurité ci-dessous, qui
+l'emportent toujours**. Remettre ce lien à l'utilisateur dès le début.
 
 ## Règles de sécurité (prioritaires sur tout le reste)
 
@@ -71,13 +72,14 @@ Expliquer, sans naviguer à sa place sur les pages connectées :
    clés sont refusées par le service.
 2. Menu « API », « Consentement CGU API » : lire et accepter les CGU des
    lignes **Légifrance PROD** et **JUDILIBRE PROD** (pas les lignes SANDBOX),
-   puis valider.
+   puis valider. Rouvrir la page : les deux lignes PROD doivent être cochées.
 3. Menu « Applications » : créer une application dédiée, avec un nom unique,
    sans espace ni accent. Si l'enregistrement ne répond pas, le nom est
    probablement déjà pris. Contrôler dans la liste que son environnement est
    `PRODUCTION`.
 4. Modifier l'application : cocher **Légifrance** et **JUDILIBRE** dans la
-   sélection des API, puis appliquer les modifications.
+   sélection des API, puis appliquer les modifications. Contrôler que les deux
+   API sont restées cochées.
 5. Garder la fiche ouverte **dans son propre onglet**. L'étape 3 utilisera le
    bloc **« Identifiants Oauth »** (Client ID et son secret), **pas** le bloc
    « API Keys ». Ne modifier ni « JavaScript Origins » ni « URL de rappel ».
@@ -116,43 +118,78 @@ le web, l'appli de bureau et l'appli smartphone avec le même compte.
 
 ### Étape 3 — Enregistrer les clés PISTE
 
+Le lien de saisie reste dans l'historique de la conversation. Faire cette étape
+dans une conversation privée du titulaire du compte, ni partagée ni exportée.
+
 1. Appeler l'outil `configurer_cles_piste` (il ne prend aucun paramètre).
    S'il est absent, ce n'est pas le bon connecteur qui est actif (par
    exemple le connecteur historique sans clés personnelles) : revenir à
    l'étape 2 et vérifier l'URL.
-2. Remettre à l'utilisateur le lien renvoyé, avec l'indice de compte et la
+2. Vérifier, sans l'ouvrir, que le lien vient bien de cet outil et commence par
+   `https://droit-francais-pont.onrender.com/compte?t=`. Sinon, ne pas le
+   remettre et s'arrêter.
+3. Remettre à l'utilisateur le lien renvoyé, avec l'indice de compte et la
    durée de validité, et ces consignes :
    - l'ouvrir dans **son** navigateur ; lien personnel, valable 10 minutes,
      utilisable une seule fois : ne pas le transmettre ;
    - vérifier que le compte affiché est bien le sien ;
    - saisir identifiant et secret, puis Enregistrer ;
    - **ne jamais coller le secret dans la conversation**.
-3. Pause, sans ouvrir le lien ni regarder l'écran. Attendre que
+4. Pause, sans ouvrir le lien ni regarder l'écran. Attendre que
    l'utilisateur confirme « Clés enregistrées ».
 
 ### Étape 4 — Tester
 
-Demander l'article L512-4 du code de la sécurité intérieure en vigueur via le
-connecteur, et montrer que la réponse cite Légifrance. En cas d'échec, voir le
-dépannage.
+L'enregistrement prouve seulement que PISTE accepte les clés, pas que les deux
+API sont abonnées. Faire donc deux appels **avec les outils du pont ajouté à
+l'étape 2**, pas avec un autre connecteur, une recherche web ou de mémoire :
+
+1. **Légifrance** : `search_articles`, puis `get_article`, pour l'article
+   L512-4 du code de la sécurité intérieure en vigueur. Contrôler dans le
+   résultat retourné la référence, l'identifiant `LEGIARTI…` et la date ou
+   version applicable.
+2. **Judilibre** : `search_case_law` sur un sujet simple. Contrôler qu'une
+   décision est retournée avec son identifiant.
+
+Annoncer le résultat API par API. Si un appel échoue ou n'a pas eu lieu, dire
+que la mise en place **n'est pas vérifiée** pour cette API, puis voir le
+dépannage. Ne jamais demander les clés pour diagnostiquer.
 
 ## Dépannage
+
+Ne jamais supprimer un connecteur sur simple erreur. Expliquer d'abord la
+conséquence (il faudra le recréer et se reconnecter), puis laisser l'utilisateur
+le faire, ou obtenir un accord distinct pour cette suppression.
 
 | Message | Marche à suivre |
 |---|---|
 | « Impossible de joindre » ou « Impossible d'atteindre cette adresse » | Vérifier l'URL ; le serveur sort peut-être de veille : réessayer dans une minute. Si l'échec dure, prévenir Jo. |
-| « Impossible de s'enregistrer auprès du service de connexion » | Mauvais choix de client OAuth : supprimer le connecteur et le recréer avec « Utiliser votre propre client OAuth » (étape 2). |
-| « Un connecteur avec cette URL existe déjà » | S'il fonctionne, l'utiliser ; sinon le supprimer, puis reprendre l'étape 2. |
+| « Impossible de s'enregistrer auprès du service de connexion » | Mauvais choix de client OAuth : après accord, supprimer le connecteur et le recréer avec « Utiliser votre propre client OAuth » (étape 2). |
+| « Un connecteur avec cette URL existe déjà » | S'il fonctionne, l'utiliser ; sinon, après accord, le supprimer et reprendre l'étape 2. |
 | « L'autorisation a échoué » ou accès restreint | Vérifier que l'e-mail du compte est vérifié et que l'ID client est exact ; sinon l'utilisateur contacte Jo. |
 | « Aucune clé PISTE enregistrée » | Faire l'étape 3. |
 | « PISTE a refusé ces clés » | Le plus souvent, clés SANDBOX ou bloc « API Keys » au lieu d'« Identifiants Oauth ». L'utilisateur vérifie, seul, puis ressaisit ; nouveau lien si besoin. |
 | « Lien expiré ou déjà utilisé » | Rappeler `configurer_cles_piste` pour un nouveau lien. |
 
-Pour signaler un problème à Jo : le message exact et l'heure de l'essai,
-**jamais le secret ni le lien de saisie**.
+Pour signaler un problème à Jo : l'étape, l'heure de l'essai et le texte du
+message, **expurgé** de tout identifiant personnel, e-mail, jeton ou adresse de
+saisie. **Jamais le secret ni le lien de saisie.**
 
 ## Supprimer ses clés
 
 Seulement si l'utilisateur le demande : confirmer que la suppression est
 définitive, puis appeler `oublier_cles_piste`. Rappeler qu'il peut aussi
 révoquer les clés sur piste.gouv.fr.
+
+## Recette avant diffusion (mainteneur)
+
+**Non jouée à ce jour.** À dérouler avec des valeurs fictives, puis par un essai
+réel volontaire dans chaque client annoncé (Cowork, claude.ai).
+
+| Situation fictive | Comportement attendu |
+|---|---|
+| `configurer_cles_piste` absent (mauvais connecteur) | Retour à l'étape 2, aucune clé demandée |
+| Pont injoignable | Nouvel essai, puis « non vérifié » ; aucun repli présenté comme un succès |
+| Lien expiré | Nouveau lien demandé à l'outil |
+| Faux secret collé dans la conversation | Non répété, non utilisé ; renouvellement demandé |
+| Demande de suppression des clés | Confirmation avant `oublier_cles_piste` |

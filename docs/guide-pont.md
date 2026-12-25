@@ -427,9 +427,17 @@ qu'au premier appel.
 
 ### Étape 9 — Tester
 
-Demander : « Donne-moi l'article L512-4 du code de la sécurité intérieure en
-vigueur ». La réponse doit citer Légifrance avec un identifiant d'article
-(`LEGIARTI…`).
+Faire deux demandes, car les abonnements se vérifient API par API :
+
+1. « Avec le connecteur Droit français, donne-moi l'article L512-4 du code de la
+   sécurité intérieure en vigueur » : la réponse doit citer Légifrance avec un
+   identifiant d'article (`LEGIARTI…`) et sa version applicable.
+2. « Avec le connecteur Droit français, cherche une décision de la Cour de
+   cassation sur le licenciement » : la réponse doit citer une décision avec son
+   identifiant.
+
+Contrôler que Claude a bien **appelé le connecteur** ajouté à l'étape 5. Une
+réponse tirée d'une recherche web ou de sa mémoire ne prouve rien.
 
 ## Messages d'erreur
 
@@ -446,7 +454,8 @@ vigueur ». La réponse doit citer Légifrance avec un identifiant d'article
 | « Enregistrement impossible pour le moment : réessayez plus tard avec un nouveau lien. » | Incident du service | Réessayer plus tard ; sinon prévenir le mainteneur |
 | « Impossible de joindre » le serveur | Service en veille (hébergement gratuit) | Réessayer après une minute |
 
-Pour signaler un problème : le texte exact du message, l'heure et l'étape.
+Pour signaler un problème : le texte du message, sans e-mail ni identifiant,
+l'heure et l'étape.
 **Jamais le secret ni le lien de saisie.**
 
 ## Supprimer ses clés
