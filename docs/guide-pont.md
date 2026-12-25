@@ -456,5 +456,7 @@ définitivement. Vous pouvez aussi révoquer les identifiants sur piste.gouv.fr.
 
 ## Pour aller plus loin
 
+- [Skill d'accompagnement](skills/configurer-droit-francais/SKILL.md) : pour que
+  Claude guide ces étapes sans jamais voir vos clés. Hors du plugin.
 - [Politique de confidentialité](privacy-policy.md) : ce qui est stocké et où.
 - [Guide OAuth](oauth.md) : configuration côté mainteneur et dépannage avancé.
