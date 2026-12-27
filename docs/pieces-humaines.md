@@ -267,6 +267,11 @@ sources. Convention des tags : [`architecture-plugin.md`](architecture-plugin.md
 
 ## 11. Ping externe de maintien hors veille
 
+> **Ne plus relancer ce ping (28 décembre 2026).** Une instance maintenue
+> éveillée consomme presque tout le quota gratuit de 750 heures, partagé entre
+> les services : il a été épuisé le 22 décembre 2026. La suite de cette section
+> est conservée comme historique.
+
 **◐ En service depuis le 3 septembre 2026, établi par la mesure ; deux
 vérifications restent dues.** La mise en service n'avait pas été consignée ;
 elle se lit sans ambiguïté dans le journal `surveillance`, où la bascule est
