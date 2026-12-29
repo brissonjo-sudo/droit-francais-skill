@@ -12,8 +12,9 @@ name: Surveillance
 # effort » et en supprime sous charge — quatre runs pour environ
 # soixante-dix-huit attendus en treize heures avec « */10 », un seul après le
 # resserrement à « 3/5 ». Toutes les exécutions planifiées sont tombées sur une
-# instance endormie (réveils de 32,4 à 32,7 s). Le maintien hors veille est
-# donc confié à un service de ping externe : docs/pieces-humaines.md § 11.
+# instance endormie (réveils de 32,4 à 32,7 s). Le maintien hors veille a
+# ensuite été confié à un service de ping externe, arrêté en décembre 2026 et à
+# ne pas relancer : docs/pieces-humaines.md § 11.
 #
 # Le cron est en conséquence ramené à une exécution horaire, qui correspond à
 # ce que le planificateur peut réellement rendre pour ce seul registre.

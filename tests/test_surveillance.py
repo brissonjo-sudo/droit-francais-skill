@@ -11,7 +11,9 @@ rendait la période d'observation illisible.
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import io
 import json
 import sys
 import unittest
@@ -315,6 +317,63 @@ class ResumeTests(unittest.TestCase):
         texte, bloquantes = resume.resumer(mesures, 7)
         self.assertEqual(0, bloquantes)
         self.assertIn("Couverture : complète", texte)
+
+    def _resumer_en_ligne_de_commande(self, mesures, *options):
+        journal = "\n".join(json.dumps(m) for m in mesures)
+        sortie = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["resume", "-", *options]),
+            mock.patch.object(sys, "stdin", io.StringIO(journal)),
+            contextlib.redirect_stdout(sortie),
+        ):
+            code = resume.main()
+        return code, sortie.getvalue()
+
+    def _journal_a_deux_services(self):
+        """Sept jours couverts par l'ancien service, une seule mesure du pont."""
+        maintenant = dt.datetime.now(dt.timezone.utc)
+
+        def mesure(base, heures, latence, defauts=()):
+            return {
+                "base_url": base,
+                "horodatage": (maintenant - dt.timedelta(hours=heures)).isoformat(),
+                "health_code": 200,
+                "health_code_chaud": 200,
+                "health_latence_s": latence,
+                "health_latence_chaud_s": latence,
+                "reveil": False,
+                "defauts": list(defauts),
+            }
+
+        ancien = "https://ancien.test"
+        return [mesure(ancien, h, 0.2) for h in range(7 * 24 - 1, 0, -5)] + [
+            mesure(sonde.BASE_PAR_DEFAUT, 0, 0.4)
+        ]
+
+    def test_l_ancien_service_ne_couvre_pas_la_periode_du_nouveau(self):
+        journal = self._journal_a_deux_services()
+        options = ("--jours", "7", "--exiger-sans-defaut")
+        code, texte = self._resumer_en_ligne_de_commande(journal, *options)
+        self.assertEqual(1, code)
+        self.assertIn("- Mesures : 1\n", texte)
+        self.assertIn("Couverture : INSUFFISANTE", texte)
+        self.assertIn(f"{len(journal) - 1} mesure(s) d'une autre cible", texte)
+
+        # L'historique reste lisible, à condition de le demander.
+        code, texte = self._resumer_en_ligne_de_commande(
+            journal, *options, "--base-url", "https://ancien.test/"
+        )
+        self.assertEqual(0, code, texte)
+        self.assertIn(f"- Mesures : {len(journal) - 1}\n", texte)
+
+    def test_les_defauts_de_l_ancien_service_ne_sont_pas_attribues_au_pont(self):
+        journal = self._journal_a_deux_services()
+        journal[-2]["defauts"] = ["panne de l'ancien service"]
+        journal.append({"horodatage": journal[-1]["horodatage"], "defauts": ["sans cible"]})
+        _, texte = self._resumer_en_ligne_de_commande(journal, "--jours", "7")
+        self.assertIn("- Défauts : **0**", texte)
+        self.assertNotIn("panne de l'ancien service", texte)
+        self.assertIn(f"{len(journal) - 1} mesure(s) d'une autre cible", texte)
 
     def test_le_tableau_par_jour_porte_le_pire_reveil(self):
         texte, _ = resume.resumer(self._serie(), None)

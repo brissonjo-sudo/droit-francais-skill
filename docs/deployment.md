@@ -226,9 +226,9 @@ rattacher.
   Le maintien hors veille **ne repose pas** sur `surveillance.yml` — cette voie
   a été essayée puis réfutée par la mesure, GitHub n'exécutant les workflows
   planifiés qu'en « meilleur effort ». `surveillance.yml` ne fait que
-  *constater* l'état ; c'est un **ping externe toutes les cinq minutes** qui
-  maintient l'instance éveillée, en service depuis le 3 septembre 2026 entre
-  14:24 et 18:32 UTC. Voir [exploitation.md](exploitation.md) et
+  *constater* l'état. Un **ping externe toutes les cinq minutes** a maintenu
+  l'ancien service éveillé à partir du 3 septembre 2026 ; il est arrêté depuis
+  décembre 2026 et **ne doit pas être relancé**. Voir [exploitation.md](exploitation.md) et
   [pieces-humaines.md](pieces-humaines.md) § 11 ;
 - **quota d'heures d'instance Render** : une instance maintenue éveillée en
   permanence consomme des heures en continu, là où une instance endormie les

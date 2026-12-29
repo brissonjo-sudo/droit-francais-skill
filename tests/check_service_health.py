@@ -48,7 +48,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 #: Le pont, seul service destiné aux utilisateurs des plugins. L'ancien service
-#: ``droit-francais-skill`` est retiré ; le viser reste possible en argument.
+#: ``droit-francais-skill``, réservé au mainteneur en attendant son retrait,
+#: reste joignable en argument.
 BASE_PAR_DEFAUT = "https://droit-francais-pont.onrender.com"
 
 #: Au-delà, la première requête a probablement réveillé une instance en veille.

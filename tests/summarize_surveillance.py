@@ -11,6 +11,10 @@ centile, réveils d'instance, ventilation par jour.
 
 Options :
 
+* ``--base-url URL`` choisit le service résumé (par défaut, celui que vise la
+  sonde). Le journal porte plusieurs services : une mesure d'une autre cible,
+  ou sans cible lisible, est écartée et comptée, jamais attribuée au service
+  résumé ;
 * ``--jours N`` ne retient que les mesures des N derniers jours (d'après leur
   horodatage) ;
 * ``--exiger-sans-defaut`` rend un code de sortie 1 si la fenêtre retenue
@@ -31,6 +35,12 @@ import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+
+ICI = Path(__file__).resolve().parent
+if str(ICI) not in sys.path:
+    sys.path.insert(0, str(ICI))
+
+from check_service_health import BASE_PAR_DEFAUT  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -138,6 +148,17 @@ def _horodatage(mesure: dict) -> dt.datetime | None:
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=dt.timezone.utc)
     return moment
+
+
+def retenir_cible(mesures: list[dict], base_url: str) -> tuple[list[dict], int]:
+    """Sépare la série d'un service ; rend ses mesures et le nombre d'écartées.
+
+    Sans ce tri, la fenêtre qui suit un changement de cible attribuerait au
+    nouveau service la couverture, les latences et les défauts de l'ancien.
+    """
+    cible = base_url.rstrip("/")
+    retenues = [m for m in mesures if str(m.get("base_url") or "").rstrip("/") == cible]
+    return retenues, len(mesures) - len(retenues)
 
 
 def filtrer(mesures: list[dict], jours: int | None) -> list[dict]:
@@ -309,6 +330,11 @@ def main() -> int:
         description="Résume une série de mesures de check_service_health.py --json"
     )
     parser.add_argument("journal", help="Fichier JSONL, ou - pour l'entrée standard.")
+    parser.add_argument(
+        "--base-url",
+        default=BASE_PAR_DEFAUT,
+        help="Service à résumer ; les mesures d'une autre cible sont écartées.",
+    )
     parser.add_argument("--jours", type=int, help="Ne retenir que les N derniers jours.")
     parser.add_argument(
         "--exiger-sans-defaut",
@@ -320,8 +346,14 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    mesures = filtrer(lire(args.journal), args.jours)
+    # La fenêtre d'abord : le nombre d'écartées ne porte que sur elle.
+    fenetre = filtrer(lire(args.journal), args.jours)
+    mesures, ecartees = retenir_cible(fenetre, args.base_url)
     texte, bloquantes = resumer(mesures, args.jours)
+    print(f"> Service résumé : {args.base_url.rstrip('/')}")
+    if ecartees:
+        print(f"> {ecartees} mesure(s) d'une autre cible, ou sans cible, écartée(s).")
+    print()
     print(texte)
     if args.exiger_sans_defaut and bloquantes:
         return 1
