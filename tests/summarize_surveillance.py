@@ -235,7 +235,9 @@ def resumer(mesures: list[dict], jours: int | None) -> tuple[str, int]:
         lignes = [f"## Surveillance — {fenetre}", "", "Aucune mesure."]
         if couverture:
             lignes += ["", "- **Couverture insuffisante** : " + couverture[0]]
-        return "\n".join(lignes) + "\n", int(bool(couverture))
+        # Une série vide ne prouve rien, même sans fenêtre demandée : la laisser
+        # passer validerait un service qui n'a jamais été mesuré.
+        return "\n".join(lignes) + "\n", 1
 
     # La latence qui décrit le service est celle à chaud : la première mesure
     # peut n'être qu'un démarrage d'instance.

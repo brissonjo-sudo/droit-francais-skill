@@ -439,7 +439,8 @@ le même jour, avec Jo :
 * **Mise en veille** — le maintien par cron GitHub décidé le 1er septembre a
   été réfuté le 2 septembre (cinq réveils sur cinq runs, 32,4 à 32,7 s). Le
   plan Render gratuit reste conservé, avec un ping externe toutes les cinq
-  minutes à mettre en place puis à vérifier sur 24 h.
+  minutes à mettre en place puis à vérifier sur 24 h. *Abandonné en décembre
+  2026 : ping arrêté, à ne pas relancer.*
 * **Portées** — `-` conservé et tranché (voir phase 7).
 * **Instructions MCP** — texte de 218 caractères validé tel quel.
 * **Observation** — sept jours par workflow GitHub Actions, journal sur la

@@ -366,6 +366,16 @@ class ResumeTests(unittest.TestCase):
         self.assertEqual(0, code, texte)
         self.assertIn(f"- Mesures : {len(journal) - 1}\n", texte)
 
+    def test_un_service_jamais_mesure_ne_passe_pas_le_verdict(self):
+        journal = self._journal_a_deux_services()[:-1]
+        for options in ((), ("--jours", "7")):
+            with self.subTest(options=options):
+                code, texte = self._resumer_en_ligne_de_commande(
+                    journal, "--exiger-sans-defaut", *options
+                )
+                self.assertEqual(1, code)
+                self.assertIn("Aucune mesure.", texte)
+
     def test_les_defauts_de_l_ancien_service_ne_sont_pas_attribues_au_pont(self):
         journal = self._journal_a_deux_services()
         journal[-2]["defauts"] = ["panne de l'ancien service"]

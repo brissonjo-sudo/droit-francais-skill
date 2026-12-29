@@ -228,7 +228,9 @@ L'instance Render gratuite se met en veille et retarde le premier appel :
 **22,8 s** mesurées au réveil le 31 août 2026, **32,6 s** le 1er septembre,
 contre 0,15 à 0,60 s à chaud (voir [`exploitation.md`](exploitation.md),
 incident n° 2). Le cron GitHub essayé les 1er et 2 septembre n'a pas tenu sa
-cadence : cinq réveils sur cinq runs planifiés. Décision du 2 septembre 2026 :
+cadence : cinq réveils sur cinq runs planifiés. **Le ping externe décrit
+ci-après est arrêté depuis décembre 2026 et ne doit pas être relancé** ; la
+période d'observation est à refaire pour le pont. Historique — décision du 2 septembre 2026 :
 le plan gratuit est conservé et un service de ping externe appelle `/health`
 toutes les cinq minutes. La période d'observation ne commence qu'après sa mise
 en place et sa vérification sur 24 h ; si des réveils subsistent, passer à une
