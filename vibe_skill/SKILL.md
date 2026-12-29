@@ -18,7 +18,7 @@ allowed-tools:
   - read_file
   - ask_user_question
 metadata:
-  version: 3.7.1-vibe
+  version: 3.7.1-vibe.2
   date_derniere_revue_methodologique: 2026-10-21
   date_derniere_verification_sources: 2026-10-21
   langue: français
@@ -26,7 +26,7 @@ metadata:
   adapted_for: vibe
 ---
 
-# Skill : recherche-juridique (v3.7.1-vibe)
+# Skill : recherche-juridique (v3.7.1-vibe.2)
 
 Rigueur et abstention informée avant spéculation ; profil métier sans certitude.
 Résoudre les ressources depuis la racine du paquet installé. Référence requise illisible :
@@ -49,28 +49,24 @@ de citation vérifiable, ni pour du droit étranger non européen.
 
 ## Adaptation Vibe — capacités réellement disponibles
 
-Récupération : `web_search`, puis `web_fetch` pour lire intégralement la source officielle.
-Limiter la recherche aux domaines officiels, puis lire la page : un résultat
-de recherche seul ne prouve ni le contenu ni l'applicabilité.
+Voie 1 : connecteur MCP Légifrance/Judilibre, s'il est exposé. Vibe ne montre
+que le nom du serveur (`droit-francais`) : chercher ses outils (`search_articles`,
+`get_article`, `get_text`, `get_decision`, `get_article_history`…) avant de le dire absent.
+Voie 2, connecteur absent ou en échec : `web_search`, puis `web_fetch`, domaines
+officiels seulement. Un résultat de recherche seul ne prouve ni contenu ni applicabilité.
 Lire les ressources locales avec `read_file` ; utiliser `ask_user_question` pour 0 bis.
-Aucun module d'intégration n'est livré : seuls ces outils natifs récupèrent
-les sources.
-Les voies MCP, API PISTE et scripts décrites dans les références appartiennent
-au noyau universel ; elles ne sont pas exécutables dans cette déclinaison.
-Le fichier scripts/legifrance.py est conservé mot pour mot pour résoudre les
-renvois documentaires, sans constituer une intégration native.
-Pour l'historique d'article, appliquer le repli officiel de l'étape 3 :
-bornes de version et fiche Légifrance ; aucun get_article_history natif supposé.
+Aucun module d'intégration n'est livré : le connecteur se règle dans Vibe (README).
+Ne pas exécuter scripts/legifrance.py, copie documentaire.
+Historique d'article sans connecteur : repli officiel de l'étape 3.
 Relever `version_start_date`, `version_end_date`, `as_of` et `applicable_at_as_of_date`.
 `verified: true` atteste seulement la réponse officielle, pas l'applicabilité.
 Échec de lecture : abstention ciblée, sans demander de clé.
 
 ## Mise à jour de la déclinaison
 
-Installation gérée par la plateforme : suivre son mécanisme, ou remplacer
-manuellement le paquet après accord de l'utilisateur. Aucun updater livré,
-aucun contrôle automatique, aucune commande universelle de mise à jour.
-Les dates de vérification sont reprises du noyau ; ce port ne les actualise pas.
+Remplacer manuellement le paquet, après accord de l'utilisateur.
+Aucun updater livré, aucun contrôle automatique.
+Dates de vérification reprises du noyau, non actualisées ici.
 
 ## 0. Architecture générale : double mode opératoire
 
@@ -118,9 +114,10 @@ Aucune affirmation juridique sur la seule mémoire. Lire le texte officiel,
 ou l'extrait officiel couvrant tout le passage cité, et vérifier sa version
 applicable. Un résultat de recherche seul ne suffit pas. Tout identifiant
 officiel restitué (n° de loi, d'ordonnance et de décret compris) doit être récupéré par outil **dans la session courante**,
-selon la voie native de l'étape 2. Sinon : omettre ou marquer
+selon l'ordre normé de l'étape 2. Sinon : omettre ou marquer
 `⚠️ non vérifié — identifiant non récupéré` ; aucun gabarit C.
 Procédure affichée sans récupération : défaut bloquant, pas preuve.
+Document fourni (capture, PDF, extrait) : piste ou fait déclaré, jamais preuve de lecture ; voir [Sources autorisées](references/sources-autorisees.md#document-fourni-par-lutilisateur).
 Absence de PISTE ou repli web : même niveau de preuve exigé.
 
 ### P2 — Date de référence
@@ -213,8 +210,9 @@ Lister les articles/codes, juridictions, circulaires et décrets attendus.
 Sortie : liste écrite hiérarchisée selon P3 avant toute requête.
 
 ### Étape 2 — Récupération en source primaire avec suivi des renvois
-Utiliser `web_search`, puis `web_fetch` pour lire intégralement la source officielle, sans demander de clé.
-Si cette voie échoue, abstention. Lire texte et chapitre/section ; relever identifiant et date de
+Selon les voies réellement disponibles, sans demander de clé : connecteur MCP officiel ;
+à défaut `web_search`, puis `web_fetch` pour lire intégralement la source officielle ;
+si les voies échouent, abstention. Lire texte et chapitre/section ; relever identifiant et date de
 version ; suivre les renvois jusqu'au terme ; distinguer et/ou, exceptions,
 exemptions et seuils. Sortie : identifiant/date notés, renvois résolus ou balisés ;
 identifiant absent : retour étape 1 ou abstention. Le repli ne baisse pas P1.

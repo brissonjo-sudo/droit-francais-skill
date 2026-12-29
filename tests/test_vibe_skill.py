@@ -1,6 +1,8 @@
 """Garde-fous de contenu pour la déclinaison Vibe du skill juridique."""
+import json
 from pathlib import Path
 import re
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +26,30 @@ class VibeSkillTests(unittest.TestCase):
             for path in VIBE.rglob("*.md")
         }
 
-    def test_version_is_3_6_0_vibe(self):
-        self.assertIn("version: 3.7.1-vibe", self.skill)
-        self.assertIn("# Skill : recherche-juridique (v3.7.1-vibe)", self.skill)
+    def test_version_vibe(self):
+        self.assertIn("version: 3.7.1-vibe.2\n", self.skill)
+        self.assertIn("# Skill : recherche-juridique (v3.7.1-vibe.2)", self.skill)
+
+    def test_connecteur_passe_avant_le_web(self):
+        etape = re.search(r"(?ms)^### Étape 2 — .*?(?=^###)", self.skill)[0]
+        self.assertLess(etape.index("connecteur MCP officiel"), etape.index("`web_search`"))
+        self.assertIn("si les voies échouent, abstention", etape)
+        self.assertNotIn("ne sont pas exécutables dans cette déclinaison", self.skill)
+
+    def test_document_fourni_ne_vaut_pas_preuve(self):
+        noyau = (ROOT / "skill/SKILL.md").read_text(encoding="utf-8")
+        regle = re.search(r"(?m)^Document fourni .*$", noyau)[0]
+        self.assertIn(regle, self.skill)
+
+    def test_reglage_du_connecteur_est_coherent_avec_le_plugin(self):
+        readme = (VIBE / "README.md").read_text(encoding="utf-8")
+        bloc = re.search(r"(?s)```toml\n(.*?)```", readme)[1]
+        serveur = tomllib.loads(bloc)["mcp_servers"][0]
+        plugin = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
+        attendu = next(iter(plugin["mcpServers"].values()))
+        self.assertEqual(serveur["url"], attendu["url"])
+        self.assertEqual(serveur["auth"]["client_id"], attendu["oauth"]["clientId"])
+        self.assertEqual(serveur["auth"]["redirect_port"], attendu["oauth"]["callbackPort"])
 
     def test_doc_audit_3_5_0_controls_are_present(self):
         for name, text in (("SKILL.md", self.skill), ("modules.md", self.modules),

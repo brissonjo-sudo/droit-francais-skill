@@ -257,6 +257,9 @@ et une adresse de retour `http://localhost:PORT/callback` à ajouter aux
 - **Piège Codex** : Codex construit un chemin de rappel propre à chaque serveur
   (`http://127.0.0.1:44956/callback/<suffixe>`). Chaque chemin doit figurer
   dans les *Allowed Callback URLs* du client ; `/callback` seul est refusé.
+- **Vibe (Mistral), lu dans le code de la version 3.2.9** : retour sur
+  `http://127.0.0.1:44956/callback`, sans suffixe, avec `redirect_port = 44956`.
+  Adresse à ajouter aux *Allowed Callback URLs* ; connexion **à vérifier**.
 
 **ChatGPT** accepte aussi un client prédéfini — la documentation OpenAI cite
 « CIMD, DCR, or a predefined OAuth client » —, ainsi que CIMD, qu'elle

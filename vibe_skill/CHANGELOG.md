@@ -1,5 +1,18 @@
 # Historique — recherche-juridique (vibe)
 
+## 3.7.1-vibe.2 — 2026-12-30
+
+Adaptation à Vibe 3.2.9 ; noyau 3.7.1 inchangé, aucune règle de droit ajoutée.
+Chargement contrôlé avec le code de Vibe 3.2.9 ; aucune recette réelle avec un
+modèle, aucune connexion au pont essayée depuis Vibe.
+
+Modifié : le connecteur MCP Légifrance/Judilibre, s'il est exposé, passe avant
+la recherche web, comme dans le noyau (P1, étape 2, adaptation Vibe). La 3.7.1-vibe
+le déclarait inutilisable. README : réglage du connecteur dans `config.toml`.
+
+Ajouté : règle P1 du noyau sur le document fourni par l'utilisateur, absente
+jusque-là faute de place.
+
 ## 3.7.1-vibe — 2026-12-07
 
 Port local du noyau 3.7.1 ; aucune recette réelle de la plateforme.

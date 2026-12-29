@@ -1,6 +1,6 @@
 # Recherche juridique — Vibe
 
-Version **3.7.1-vibe**, base méthodologique **3.7.1**.
+Version **3.7.1-vibe.2**, base méthodologique **3.7.1**.
 
 Le noyau court reprend les sept principes, neuf étapes (0, 0 bis, 1 à 7),
 dix-huit modes d'erreur, six modules et quatre techniques du noyau.
@@ -23,17 +23,45 @@ cp -r vibe_skill .vibe/skills/recherche-juridique
 `read_file` permet les lectures conditionnelles du noyau et des références.
 `user-invocable: false` est conservé : activation par le modèle, sans commande
 utilisateur. Le dossier voisin `skill/` n'est plus requis à l'installation.
+Lancer `/reload` pour prendre en compte le skill sans redémarrer.
 Le validateur générique quick_validate.py rejette ce champ propre à Vibe.
 Ce contrôle reste en échec ; son validateur n'est pas modifié. Le schéma
 officiel Vibe accepte ce champ, ce qui ne vaut pas recette de la plateforme.
-Aucun wrapper n'est livré : la récupération passe par les outils natifs.
+Aucun wrapper n'est livré.
+
+## Brancher Légifrance et Judilibre (facultatif)
+
+Sans connecteur, le skill utilise la recherche web. Avec le connecteur, il lit
+les textes et décisions dans les API officielles. Prérequis : un compte et ses
+propres clés PISTE, voir le [guide du pont](../docs/guide-pont.md).
+
+Dans `~/.vibe/config.toml` :
+
+```toml
+[[mcp_servers]]
+name = "droit-francais"
+transport = "streamable-http"
+url = "https://droit-francais-pont.onrender.com/mcp"
+prompt = "Légifrance et Judilibre : articles de code, lois, décrets, jurisprudence"
+
+[mcp_servers.auth]
+type = "oauth"
+client_id = "tpc_gCoyj4qPSuyrg1ZZWDyp4D"
+redirect_port = 44956
+```
+
+Puis saisir `/mcp login droit-francais` dans Vibe. `vibe mcp add` ne suffit pas :
+cette commande ne propose pas de `client_id`, exigé par le pont.
+
+**Connexion non vérifiée.** Vibe 3.2.9 attend le retour sur
+`http://127.0.0.1:44956/callback`. Cette adresse doit figurer dans les
+*Allowed Callback URLs* du client (voir [oauth.md](../docs/oauth.md)).
+Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
 
 ## Capacités et écarts volontaires
 
-Voie native : `web_search`, puis `web_fetch` pour lire intégralement la source officielle.
-Les noms génériques des références sont traduits vers ces outils exposés.
-Pas de MCP, de PISTE ni d'historique d'article natif supposé : utiliser la
-lecture officielle et le repli historique décrit dans les références.
+Voie 1 : connecteur MCP, s'il est exposé. Voie 2 : `web_search`, puis
+`web_fetch` pour lire intégralement la source officielle.
 `scripts/legifrance.py` est une copie documentaire du noyau pour garder les
 liens des références intacts ; ne pas l'exécuter dans cette déclinaison.
 
