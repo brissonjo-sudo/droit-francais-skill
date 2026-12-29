@@ -10,6 +10,10 @@ Modifié : le connecteur MCP Légifrance/Judilibre, s'il est exposé, passe avan
 la recherche web, comme dans le noyau (P1, étape 2, adaptation Vibe). La 3.7.1-vibe
 le déclarait inutilisable. README : réglage du connecteur dans `config.toml`.
 
+Références : les passages qui faisaient passer par `scripts/legifrance.py`
+suivent le même ordre (connecteur, web officiel, abstention). Écarts au noyau
+listés dans `tests/fixtures/vibe-adaptations.json`.
+
 Ajouté : règle P1 du noyau sur le document fourni par l'utilisateur, absente
 jusque-là faute de place.
 

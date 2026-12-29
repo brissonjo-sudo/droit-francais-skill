@@ -19,13 +19,13 @@ Un texte de compétence ne peut être cité comme texte de sanction, et inversem
 > sources vérifiées.** Numéros, formations, mentions au Bulletin/Lebon et
 > paraphrases de _ratio_ y figurent à titre de gabarit. Ne jamais les
 > recopier dans un livrable sans récupération en source primaire
-> (`scripts/legifrance.py` ou source officielle) — règle de provenance.
+> (connecteur MCP ou source officielle) — règle de provenance.
 
 ## Règle de provenance (P1, impérative)
 
 Tout **identifiant officiel** d'une citation — `LEGIARTI`, `JORFTEXT`,
 `NOR`, n° de pourvoi, n° de requête, n° de décision, n° de loi, d'ordonnance ou de décret — doit provenir
-d'un **appel d'outil effectué dans la session** (`scripts/legifrance.py`
+d'un **appel d'outil effectué dans la session** (connecteur MCP
 ou `web_fetch`/`web_search` sur domaine officiel). Un identifiant jamais
 récupéré **ne se reconstitue pas de mémoire** : il est omis ou marqué
 `⚠️ non vérifié — identifiant non récupéré`, et il **interdit le

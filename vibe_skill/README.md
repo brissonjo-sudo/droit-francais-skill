@@ -4,8 +4,9 @@ Version **3.7.1-vibe.2**, base méthodologique **3.7.1**.
 
 Le noyau court reprend les sept principes, neuf étapes (0, 0 bis, 1 à 7),
 dix-huit modes d'erreur, six modules et quatre techniques du noyau.
-Les onze références juridiques sont reprises mot pour mot, hors renvois
-d'en-tête de DOC-AUDIT et des modules. Les profils sont également repris.
+Les onze références juridiques reprennent le noyau, hors renvois d'en-tête et
+passages sur les voies de récupération : connecteur, sinon web, sans script.
+Ces écarts sont listés et contrôlés par les tests du dépôt. Les profils sont également repris.
 La règle de citation interne utilise le nom du skill et la section, sans
 lien ni chemin ; seuls les liens de chargement restent relatifs.
 
@@ -33,7 +34,7 @@ Aucun wrapper n'est livré.
 
 Sans connecteur, le skill utilise la recherche web. Avec le connecteur, il lit
 les textes et décisions dans les API officielles. Prérequis : un compte et ses
-propres clés PISTE, voir le [guide du pont](../docs/guide-pont.md).
+propres clés PISTE, voir le [guide du pont](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/guide-pont.md).
 
 Dans `~/.vibe/config.toml` :
 
@@ -53,17 +54,21 @@ redirect_port = 44956
 Puis saisir `/mcp login droit-francais` dans Vibe. `vibe mcp add` ne suffit pas :
 cette commande ne propose pas de `client_id`, exigé par le pont.
 
+Vibe nomme les outils avec l'alias en préfixe.
+`allowed-tools` du skill ne liste que les outils natifs. Que le modèle trouve et
+appelle bien ceux du connecteur reste à vérifier, ainsi que le repli web sans lui.
+
 **Connexion non vérifiée.** Vibe 3.2.9 attend le retour sur
 `http://127.0.0.1:44956/callback`. Cette adresse doit figurer dans les
-*Allowed Callback URLs* du client (voir [oauth.md](../docs/oauth.md)).
+*Allowed Callback URLs* du client (voir [oauth.md](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/oauth.md)).
 Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
 
 ## Capacités et écarts volontaires
 
 Voie 1 : connecteur MCP, s'il est exposé. Voie 2 : `web_search`, puis
 `web_fetch` pour lire intégralement la source officielle.
-`scripts/legifrance.py` est une copie documentaire du noyau pour garder les
-liens des références intacts ; ne pas l'exécuter dans cette déclinaison.
+`scripts/legifrance.py` est une copie documentaire du noyau, qu'aucune
+référence ne demande plus d'utiliser ; ne pas l'exécuter dans cette déclinaison.
 
 La maintenance du CLI skills (3.4.x) est sans objet ici : aucune copie de
 sa référence maintenance.md, aucun updater annoncé ou livré. Utiliser le
@@ -81,4 +86,4 @@ juridique ni recette réelle Vibe n'a été effectuée (pas de clés).
 - `scripts/legifrance.py` : source documentaire du noyau.
 - `CHANGELOG.md` : historique de cette déclinaison.
 
-Licence : [EUPL-1.2](../LICENSE). [Noyau source](../skill/SKILL.md).
+Licence : [EUPL-1.2](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/LICENSE). [Noyau source](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/skill/SKILL.md).

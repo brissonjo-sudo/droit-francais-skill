@@ -50,8 +50,8 @@ de citation vérifiable, ni pour du droit étranger non européen.
 ## Adaptation Vibe — capacités réellement disponibles
 
 Voie 1 : connecteur MCP Légifrance/Judilibre, s'il est exposé. Vibe ne montre
-que le nom du serveur (`droit-francais`) : chercher ses outils (`search_articles`,
-`get_article`, `get_text`, `get_decision`, `get_article_history`…) avant de le dire absent.
+que l'alias du serveur (`droit-francais`) : chercher ses outils, préfixés par l'alias
+(`search_articles`, `get_article`, `get_article_history`…) avant de le dire absent.
 Voie 2, connecteur absent ou en échec : `web_search`, puis `web_fetch`, domaines
 officiels seulement. Un résultat de recherche seul ne prouve ni contenu ni applicabilité.
 Lire les ressources locales avec `read_file` ; utiliser `ask_user_question` pour 0 bis.

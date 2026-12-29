@@ -171,7 +171,7 @@ officiel** figurant dans une sortie — `LEGIARTI…`, `JORFTEXT…`,
 `NOR`, n° de pourvoi, n° de requête, n° de décision, n° de loi, d'ordonnance ou de décret — doit provenir
 d'un **appel d'outil effectué dans la session courante** (récupération
 en source primaire : selon l'ordre normé de l'**étape 2**, *échelle de récupération* :
-connecteur MCP officiel disponible, sinon `scripts/legifrance.py`,
+connecteur MCP officiel disponible,
 à défaut `web_fetch`/`web_search` sur un domaine officiel). Un identifiant qui n'a pas
 été récupéré ne peut **jamais** être reconstitué de mémoire : il est
 soit omis, soit marqué `⚠️ non vérifié — identifiant non récupéré`. La
@@ -206,10 +206,9 @@ change seulement le moyen d'atteindre la source.
 - Les textes UE (EUR-Lex) suivent leur propre nomenclature ; vérifier
   la transposition en droit français séparément.
 
-- **Palier 3 (API PISTE) — outillé depuis la v2.3.0.** L'étape 2
-  (récupération) peut être automatisée et fiabilisée par les
-  métadonnées officielles via [`scripts/legifrance.py`](../scripts/legifrance.py)
-  (API Légifrance **et** Judilibre, toutes deux via PISTE). C'est le moyen
+- **Connecteur MCP Légifrance/Judilibre.** L'étape 2
+  (récupération) est fiabilisée par les métadonnées officielles
+  du connecteur, s'il est exposé. C'est le moyen
   privilégié de satisfaire P1 et la règle de provenance : l'identifiant
   `LEGIARTI`, la date de version en vigueur et le statut (en vigueur /
   modifié / abrogé) proviennent alors d'une réponse officielle, non de la

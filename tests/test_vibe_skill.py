@@ -96,12 +96,30 @@ class VibeSkillTests(unittest.TestCase):
         self.assertLessEqual(named, NATIVE_TOOLS)
 
 
-    def test_all_legal_references_match_core_verbatim(self):
+    def test_references_ne_renvoient_pas_au_script(self):
+        for path in REFERENCES.glob("*.md"):
+            with self.subTest(reference=path.name):
+                self.assertNotIn("legifrance.py", path.read_text(encoding="utf-8"))
+        echelle = (REFERENCES / "procedure-detaillee.md").read_text(encoding="utf-8")
+        echelle = echelle[echelle.index("#### Échelle de récupération"):]
+        ordre = [echelle.index(m) for m in ("connecteur MCP", "**Voie de repli web**", "**Abstention**")]
+        self.assertEqual(ordre, sorted(ordre))
+
+    def test_readme_reste_lisible_hors_du_depot(self):
+        self.assertNotIn("](../", self.files["README.md"])
+
+    def test_all_legal_references_match_core_except_listed_adaptations(self):
+        adaptations = json.loads((ROOT / "tests/fixtures/vibe-adaptations.json").read_text(encoding="utf-8"))
         names = {p.name for p in (ROOT / "skill/references").glob("*.md")} - {"maintenance.md"}
         self.assertEqual({p.name for p in REFERENCES.glob("*.md")}, names)
         for name in names:
             with self.subTest(reference=name):
-                core = (ROOT / "skill/references" / name).read_text(encoding="utf-8").splitlines()
+                core = (ROOT / "skill/references" / name).read_text(encoding="utf-8")
+                for ecart in adaptations:
+                    if ecart["fichier"] == name:
+                        self.assertEqual(core.count(ecart["noyau"]), 1, ecart["noyau"])
+                        core = core.replace(ecart["noyau"], ecart["vibe"])
+                core = core.splitlines()
                 port = (REFERENCES / name).read_text(encoding="utf-8").splitlines()
                 if name in {"audit-documentaire.md", "modules.md"}:
                     core[2] = port[2]
