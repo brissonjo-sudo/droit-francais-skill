@@ -41,6 +41,10 @@ class VibeSkillTests(unittest.TestCase):
         regle = re.search(r"(?m)^Document fourni .*$", noyau)[0]
         self.assertIn(regle, self.skill)
 
+    def test_connecteur_absent_ne_se_contourne_pas(self):
+        self.assertIn("Connecteur absent : ne pas le contourner "
+                      "(script, appel direct, lecture de jeton).", self.skill)
+
     def test_reglage_du_connecteur_est_coherent_avec_le_plugin(self):
         readme = (VIBE / "README.md").read_text(encoding="utf-8")
         bloc = re.search(r"(?s)```toml\n(.*?)```", readme)[1]

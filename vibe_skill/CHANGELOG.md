@@ -16,6 +16,10 @@ Références : les passages qui faisaient passer par `scripts/legifrance.py`
 suivent le même ordre (connecteur, web officiel, abstention). Écarts au noyau
 listés dans `tests/fixtures/vibe-adaptations.json`.
 
+Ajouté, d'après l'essai réel : interdiction de contourner un connecteur absent
+(script, appel direct au serveur, lecture de jeton). Sans les outils, un agent
+Desktop avait repris par script la connexion enregistrée.
+
 Ajouté : règle P1 du noyau sur le document fourni par l'utilisateur, absente
 jusque-là faute de place.
 

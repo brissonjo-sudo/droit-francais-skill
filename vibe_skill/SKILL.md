@@ -51,21 +51,22 @@ de citation vérifiable, ni pour du droit étranger non européen.
 
 Voie 1 : connecteur MCP Légifrance/Judilibre, s'il est exposé. Vibe ne montre
 que l'alias du serveur (`droit-francais`) : chercher ses outils, préfixés par l'alias
-(`search_articles`, `get_article`, `get_article_history`…) avant de le dire absent.
+(`search_articles`, `get_article`…) avant de le dire absent.
 Voie 2, connecteur absent ou en échec : `web_search`, puis `web_fetch`, domaines
 officiels seulement. Un résultat de recherche seul ne prouve ni contenu ni applicabilité.
-Lire les ressources locales avec `read_file` ; utiliser `ask_user_question` pour 0 bis.
-Aucun module d'intégration n'est livré : le connecteur se règle dans Vibe (README).
+Ressources locales : `read_file` ; 0 bis : `ask_user_question`.
+Aucun module d'intégration n'est livré (connecteur : README).
 Ne pas exécuter scripts/legifrance.py, copie documentaire.
 Historique d'article sans connecteur : repli officiel de l'étape 3.
 Relever `version_start_date`, `version_end_date`, `as_of` et `applicable_at_as_of_date`.
 `verified: true` atteste seulement la réponse officielle, pas l'applicabilité.
 Échec de lecture : abstention ciblée, sans demander de clé.
+Connecteur absent : ne pas le contourner (script, appel direct, lecture de jeton).
 
 ## Mise à jour de la déclinaison
 
 Remplacer manuellement le paquet, après accord de l'utilisateur.
-Aucun updater livré, aucun contrôle automatique.
+Aucun updater livré ni contrôle automatique.
 Dates de vérification reprises du noyau, non actualisées ici.
 
 ## 0. Architecture générale : double mode opératoire
