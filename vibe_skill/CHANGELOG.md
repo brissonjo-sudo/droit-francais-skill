@@ -3,12 +3,14 @@
 ## 3.7.1-vibe.2 — 2026-12-30
 
 Adaptation à Vibe 3.2.9 ; noyau 3.7.1 inchangé, aucune règle de droit ajoutée.
-Chargement contrôlé avec le code de Vibe 3.2.9 ; aucune recette réelle avec un
-modèle, aucune connexion au pont essayée depuis Vibe.
+Essai réel du 30/12/2026 dans Vibe Desktop 1.14.0 (Windows) : skill chargé,
+`search_articles` puis `get_article` appelés sur un article du code civil.
+Un seul cas, pas une recette complète ; repli web non essayé.
 
 Modifié : le connecteur MCP Légifrance/Judilibre, s'il est exposé, passe avant
 la recherche web, comme dans le noyau (P1, étape 2, adaptation Vibe). La 3.7.1-vibe
-le déclarait inutilisable. README : réglage du connecteur dans `config.toml`.
+le déclarait inutilisable. README : réglage du connecteur dans `config.toml`
+pour le terminal, connecteur du compte Mistral pour Desktop.
 
 Références : les passages qui faisaient passer par `scripts/legifrance.py`
 suivent le même ordre (connecteur, web officiel, abstention). Écarts au noyau

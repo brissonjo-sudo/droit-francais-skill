@@ -36,6 +36,26 @@ Sans connecteur, le skill utilise la recherche web. Avec le connecteur, il lit
 les textes et décisions dans les API officielles. Prérequis : un compte et ses
 propres clés PISTE, voir le [guide du pont](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/guide-pont.md).
 
+Le réglage dépend de l'outil : l'application Vibe Desktop passe par un
+connecteur du compte Mistral, le terminal par `config.toml`.
+
+### Vibe Desktop : connecteur du compte
+
+Essai du 30/12/2026 (Desktop 1.14.0, Windows) : une session locale ne voit pas
+les serveurs de `config.toml`, même après une connexion réussie dans le
+terminal. Elle voit les connecteurs du compte.
+
+1. Dans Auth0, ajouter aux *Allowed Callback URLs* du client
+   `https://callback.mistral.ai/v1/integrations_auth/oauth2_callback`.
+2. Sur chat.mistral.ai : *Context → Connectors → Add connector → Custom MCP
+   Connector* (réservé à l'administrateur du compte).
+3. Saisir le nom `droit-francais`, l'adresse
+   `https://droit-francais-pont.onrender.com/mcp`, l'authentification OAuth 2.1
+   et le Client ID `tpc_gCoyj4qPSuyrg1ZZWDyp4D`. Laisser le Client Secret vide.
+4. Se connecter, puis ouvrir une nouvelle session locale.
+
+### Terminal : `config.toml`
+
 Dans `~/.vibe/config.toml` :
 
 ```toml
@@ -54,14 +74,20 @@ redirect_port = 44956
 Puis saisir `/mcp login droit-francais` dans Vibe. `vibe mcp add` ne suffit pas :
 cette commande ne propose pas de `client_id`, exigé par le pont.
 
-Vibe nomme les outils avec l'alias en préfixe.
-`allowed-tools` du skill ne liste que les outils natifs. Que le modèle trouve et
-appelle bien ceux du connecteur reste à vérifier, ainsi que le repli web sans lui.
-
-**Connexion non vérifiée.** Vibe 3.2.9 attend le retour sur
-`http://127.0.0.1:44956/callback`. Cette adresse doit figurer dans les
-*Allowed Callback URLs* du client (voir [oauth.md](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/oauth.md)).
+Vibe attend le retour sur `http://127.0.0.1:44956/callback`. Cette adresse doit
+figurer dans les *Allowed Callback URLs* du client (voir
+[oauth.md](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/oauth.md)).
 Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
+
+### Ce qui est vérifié au 30/12/2026
+
+- Desktop : skill chargé, puis `search_articles` et `get_article` appelés par le
+  modèle sur l'article 1240 du code civil, avec le connecteur du compte.
+- Terminal 3.2.9 : connexion OAuth réussie ; appel des outils par le modèle non
+  essayé.
+- À vérifier : repli web sans connecteur, Vibe sur le web, autres systèmes.
+
+`allowed-tools` du skill ne liste que les outils natifs.
 
 ## Capacités et écarts volontaires
 
@@ -76,7 +102,8 @@ mécanisme de la plateforme ou une copie manuelle autorisée du paquet complet.
 Les développements juridiques 3.4.x, DOC-AUDIT 3.5.0, fraîcheur 3.5.1,
 routage court 3.7.1 et citations par nom et section sont conservés.
 Les dates embarquées restent celles du noyau ; aucune nouvelle vérification
-juridique ni recette réelle Vibe n'a été effectuée (pas de clés).
+juridique n'a été effectuée. Un seul essai réel a eu lieu dans Vibe (voir plus
+haut), pas une recette complète.
 
 ## Fichiers
 
