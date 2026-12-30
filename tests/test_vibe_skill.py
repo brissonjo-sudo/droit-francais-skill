@@ -42,8 +42,9 @@ class VibeSkillTests(unittest.TestCase):
         self.assertIn(regle, self.skill)
 
     def test_connecteur_absent_ne_se_contourne_pas(self):
-        self.assertIn("Connecteur absent : ne pas le contourner "
-                      "(script, appel direct, lecture de jeton).", self.skill)
+        self.assertIn("Connecteur absent, refusé ou en échec : ni script ni appel "
+                      "direct au serveur.", self.skill)
+        self.assertIn("Jetons et identifiants : ni lus ni réutilisés.", self.skill)
 
     def test_reglage_du_connecteur_est_coherent_avec_le_plugin(self):
         readme = (VIBE / "README.md").read_text(encoding="utf-8")

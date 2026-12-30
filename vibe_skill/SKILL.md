@@ -57,17 +57,18 @@ officiels seulement. Un résultat de recherche seul ne prouve ni contenu ni appl
 Ressources locales : `read_file` ; 0 bis : `ask_user_question`.
 Aucun module d'intégration n'est livré (connecteur : README).
 Ne pas exécuter scripts/legifrance.py, copie documentaire.
-Historique d'article sans connecteur : repli officiel de l'étape 3.
+Historique sans connecteur : repli officiel, étape 3.
 Relever `version_start_date`, `version_end_date`, `as_of` et `applicable_at_as_of_date`.
 `verified: true` atteste seulement la réponse officielle, pas l'applicabilité.
 Échec de lecture : abstention ciblée, sans demander de clé.
-Connecteur absent : ne pas le contourner (script, appel direct, lecture de jeton).
+Connecteur absent, refusé ou en échec : ni script ni appel direct au serveur.
+Jetons et identifiants : ni lus ni réutilisés.
 
 ## Mise à jour de la déclinaison
 
-Remplacer manuellement le paquet, après accord de l'utilisateur.
+Remplacement manuel, après accord de l'utilisateur.
 Aucun updater livré ni contrôle automatique.
-Dates de vérification reprises du noyau, non actualisées ici.
+Dates de vérification du noyau non actualisées.
 
 ## 0. Architecture générale : double mode opératoire
 

@@ -101,6 +101,16 @@ Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
   essayé.
 - À vérifier : repli web sans connecteur, Vibe sur le web, autres systèmes.
 
+Une autre session, ouverte avant l'ajout du connecteur, ne voyait pas les
+outils : l'agent a alors repris par script la connexion enregistrée par le
+terminal. Ces appels ne comptent pas comme une réussite du connecteur. Le skill
+l'interdit désormais, mais une consigne n'isole pas les identifiants, et elle
+n'a pas été essayée en situation. **Avant diffusion** : vérifier, sans
+identifiants réels, qu'un agent ne peut pas les lire, puis l'abstention et la
+voie web. Sur Desktop, le connecteur du compte suffit : supprimer la connexion
+du terminal sur le même poste (`/mcp logout droit-francais`) évite qu'un agent
+la reprenne.
+
 `allowed-tools` du skill ne liste que les outils natifs.
 
 ## Capacités et écarts volontaires
