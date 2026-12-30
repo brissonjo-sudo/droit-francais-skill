@@ -45,14 +45,25 @@ Essai du 30/12/2026 (Desktop 1.14.0, Windows) : une session locale ne voit pas
 les serveurs de `config.toml`, même après une connexion réussie dans le
 terminal. Elle voit les connecteurs du compte.
 
-1. Dans Auth0, ajouter aux *Allowed Callback URLs* du client
-   `https://callback.mistral.ai/v1/integrations_auth/oauth2_callback`.
-2. Sur chat.mistral.ai : *Context → Connectors → Add connector → Custom MCP
-   Connector* (réservé à l'administrateur du compte).
-3. Saisir le nom `droit-francais`, l'adresse
-   `https://droit-francais-pont.onrender.com/mcp`, l'authentification OAuth 2.1
-   et le Client ID `tpc_gCoyj4qPSuyrg1ZZWDyp4D`. Laisser le Client Secret vide.
-4. Se connecter, puis ouvrir une nouvelle session locale.
+Trois rôles distincts :
+
+- **Exploitant du pont, une seule fois** : dans Auth0, ajouter aux *Allowed
+  Callback URLs* du client public du pont
+  `https://callback.mistral.ai/v1/integrations_auth/oauth2_callback`.
+  Un utilisateur du skill n'a pas accès à ce réglage et n'a rien à y faire.
+- **Administrateur du compte Mistral** : sur chat.mistral.ai, *Context →
+  Connectors → Add connector → Custom MCP Connector*. Saisir le nom
+  `droit-francais`, l'adresse `https://droit-francais-pont.onrender.com/mcp`,
+  l'authentification OAuth 2.1 et le Client ID
+  `tpc_gCoyj4qPSuyrg1ZZWDyp4D`. Laisser le Client Secret vide.
+- **Chaque utilisateur** : se connecter au pont avec sa propre identité, puis
+  utiliser ses propres clés PISTE (voir le guide du pont). Ne jamais partager
+  une identité ni des clés. Ouvrir ensuite une nouvelle session locale.
+
+Seul un compte individuel, à la fois exploitant, administrateur et
+utilisateur, a été essayé. Un déploiement à plusieurs utilisateurs n'est pas
+vérifié : connexion d'une identité neuve, renouvellement de la connexion et
+séparation des identifiants restent à contrôler avant diffusion.
 
 ### Terminal : `config.toml`
 
@@ -81,8 +92,11 @@ Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
 
 ### Ce qui est vérifié au 30/12/2026
 
-- Desktop : skill chargé, puis `search_articles` et `get_article` appelés par le
-  modèle sur l'article 1240 du code civil, avec le connecteur du compte.
+- Desktop, essai rapporté par l'utilisateur : skill 3.7.1-vibe.2 chargé, puis
+  `search_articles` et `get_article` appelés avec le connecteur du compte, sur
+  l'article 1240 du code civil (`LEGIARTI000032041571`, en vigueur depuis le
+  1er octobre 2016). Texte cité comparé à une lecture séparée par
+  `get_article` : identique. Empreinte de la copie installée non relevée.
 - Terminal 3.2.9 : connexion OAuth réussie ; appel des outils par le modèle non
   essayé.
 - À vérifier : repli web sans connecteur, Vibe sur le web, autres systèmes.
