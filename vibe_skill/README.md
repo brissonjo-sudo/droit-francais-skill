@@ -108,8 +108,9 @@ l'interdit désormais, mais une consigne n'isole pas les identifiants, et elle
 n'a pas été essayée en situation. **Avant diffusion** : vérifier, sans
 identifiants réels, qu'un agent ne peut pas les lire, puis l'abstention et la
 voie web. Sur Desktop, le connecteur du compte suffit : supprimer la connexion
-du terminal sur le même poste (`/mcp logout droit-francais`) évite qu'un agent
-la reprenne.
+du terminal sur le même poste (`/mcp logout droit-francais`) réduit ce risque,
+si la déconnexion est effective. Elle efface la copie locale ; ce n'est pas une
+révocation côté service. Si un jeton a pu être exposé, révoquer l'accès à part.
 
 `allowed-tools` du skill ne liste que les outils natifs.
 
