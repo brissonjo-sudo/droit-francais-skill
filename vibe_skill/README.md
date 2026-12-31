@@ -67,6 +67,10 @@ séparation des identifiants restent à contrôler avant diffusion.
 
 ### Terminal : `config.toml`
 
+**Déconseillé avec de vrais identifiants** tant qu'une protection préventive
+n'est pas vérifiée (voir « Identifiants : pas d'isolation »). Le connecteur du
+compte reste lui aussi à qualifier sur ce point.
+
 Dans `~/.vibe/config.toml` :
 
 ```toml
@@ -120,9 +124,8 @@ jetons, sans modèle) :
 - lancer un programme ou `curl` demande un accord ; en `auto-approve`, rien
   n'est demandé, et un programme lancé sous votre compte peut lire ce que Vibe
   a enregistré ;
-- si le dossier de travail est le dossier personnel, le fichier
-  `~/.vibe/mcp_oauth_tokens.json` (utilisé sans trousseau système) se lit sans
-  accord, contrairement à `.env`.
+- si le dossier de travail est le dossier personnel, des fichiers de Vibe
+  peuvent se lire sans accord.
 
 Utiliser le connecteur du compte sans connexion du terminal, ouvrir un dossier
 de projet plutôt que le dossier personnel, et ne pas utiliser `auto-approve` ni
