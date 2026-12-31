@@ -21,16 +21,27 @@ Selon Auth0, un client CIMD public ne demande pas d'offre payante, mais le mode
 confidentiel (`private_key_jwt`) demande l'offre Enterprise, et des *Rules*
 actives font échouer la connexion.
 
+Le document CIMD de ChatGPT annonce deux méthodes d'authentification, `none` et
+`private_key_jwt`, et indique une préférence héritée pour la seconde. ChatGPT
+choisit dans l'intersection avec celles de l'émetteur, et prend
+`private_key_jwt` si elle y figure. Lire `none` dans une liste ne prouve donc
+pas que ce locataire accepte le mode public.
+
 ## À relever avant de configurer
 
 - [ ] dans les métadonnées de l'émetteur : `code_challenge_methods_supported`
-  contient `S256`, présence de `client_id_metadata_document_supported`, et de
-  `authorization_response_iss_parameter_supported` ;
+  contient `S256`, les valeurs de `token_endpoint_auth_methods_supported`, et,
+  pour CIMD, `client_id_metadata_document_supported: true` ;
+- [ ] pour l'adresse de retour stable :
+  `authorization_response_iss_parameter_supported: true` et un `iss` exact
+  renvoyé sur les succès **comme sur les erreurs** ;
+- [ ] le document client exact et la méthode retenue ;
 - [ ] dans la page de gestion ChatGPT : l'adresse de retour exacte et, en CIMD,
   l'adresse du document client. Elles sont stables
   (`https://chatgpt.com/connector_platform_oauth_redirect`) seulement si
-  l'émetteur respecte la RFC 9207 ; sinon elles sont propres à la connexion. Ne
-  rien déduire des captures de septembre ;
+  l'émetteur respecte la RFC 9207 ; sinon elles sont propres à la connexion.
+  Dans tous les cas, recopier l'adresse affichée, sans rien déduire des captures
+  de septembre ;
 - [ ] concordance exacte de l'émetteur, et jeton dont l'audience est
   `https://droit-francais-pont.onrender.com/mcp` ;
 - [ ] accès délégués limités au strict nécessaire. La décision de septembre de
@@ -49,7 +60,14 @@ actives font échouer la connexion.
 - Le compte remis au relecteur doit fonctionner tout de suite, sans MFA ni code
   par courriel ou SMS. Sur le pont, un compte n'interroge les sources qu'avec ses
   propres clés PISTE : **à décider**, quelle application PISTE de test lui
-  attribuer et qui enregistre ses clés.
+  attribuer et qui enregistre ses clés. L'absence de MFA ne vaut que pour ce
+  compte isolé, sans donnée réelle ni privilège d'administration : ne rien
+  désactiver pour le reste du locataire. Ses identifiants vont seulement dans la
+  partie privée du formulaire de soumission, jamais dans le dépôt ni dans le ZIP.
+- Avant envoi, contrôler le ZIP exact (déclaration OpenAI, format actuel des
+  métadonnées de revue), sans toucher au paquet figé pour la 1.5.5. Jouer sur le
+  compte de test les cinq cas positifs et les trois négatifs et joindre leurs
+  résultats.
 
 ## Recette, après la mesure 1.5.5 et avec l'accord du mainteneur
 
@@ -60,7 +78,9 @@ actives font échouer la connexion.
 - [ ] une lecture officielle réelle, avec provenance et datation ;
 - [ ] renouvellement du jeton ;
 - [ ] refus après révocation ;
-- [ ] `oublier_cles_piste` seulement sur le compte de test ;
+- [ ] `oublier_cles_piste` avec des clés jetables ou des doubles fictifs et une
+  confirmation explicite, jamais sur le compte du relecteur ni pendant le simple
+  test de connexion ;
 - [ ] aucun jeton, secret ou donnée personnelle dans les preuves.
 
 Le ticket #89 se ferme quand une connexion ChatGPT entièrement neuve fonctionne
