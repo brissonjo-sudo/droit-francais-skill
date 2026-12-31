@@ -112,6 +112,23 @@ du terminal sur le même poste (`/mcp logout droit-francais`) réduit ce risque,
 si la déconnexion est effective. Elle efface la copie locale ; ce n'est pas une
 révocation côté service. Si un jeton a pu être exposé, révoquer l'accès à part.
 
+### Identifiants : pas d'isolation
+
+Contrôle du 31/12/2026 des règles d'autorisation de Vibe 3.2.9 (Linux, faux
+jetons, sans modèle) :
+
+- lancer un programme ou `curl` demande un accord ; en `auto-approve`, rien
+  n'est demandé, et un programme lancé sous votre compte peut lire ce que Vibe
+  a enregistré ;
+- si le dossier de travail est le dossier personnel, le fichier
+  `~/.vibe/mcp_oauth_tokens.json` (utilisé sans trousseau système) se lit sans
+  accord, contrairement à `.env`.
+
+Utiliser le connecteur du compte sans connexion du terminal, ouvrir un dossier
+de projet plutôt que le dossier personnel, et ne pas utiliser `auto-approve` ni
+« toujours autoriser » un interpréteur. Windows et le comportement d'un modèle
+ne sont pas couverts.
+
 `allowed-tools` du skill ne liste que les outils natifs.
 
 ## Capacités et écarts volontaires
