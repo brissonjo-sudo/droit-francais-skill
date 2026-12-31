@@ -32,6 +32,7 @@ version: 3.7.1
 | Changelog v3.5.0 | `recherche-juridique v3.5.0.md` |
 | Exécution forcée d'office et montants répressifs (DOC-AUDIT) | `recherche-juridique v3.5.0.md` |
 | Retours d'expérience de tests réels (anonymisés) | `retex-tests.md` |
+| Harnais juridique : IA locale pour les dossiers, IA payante pour la recherche | [[harnais-juridique]] |
 | Changelog v3.4.1 | `recherche-juridique v3.4.1.md` |
 | Changelog v3.4.0 | `recherche-juridique v3.4.0.md` |
 | Mise à jour du skill installé (contrôle par session, mode automatique) | `recherche-juridique v3.4.0.md` |

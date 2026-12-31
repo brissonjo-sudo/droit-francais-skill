@@ -1,0 +1,29 @@
+{
+  "avertissement": "Cas fictifs. Articles attendus vérifiés sur Légifrance le 31/12/2026 ; à revérifier à la date de la mesure.",
+  "cas": [
+    {
+      "id": "H01",
+      "espace": "dossier",
+      "question": "Lis les pièces. Sur quel texte fonder la demande de réparation ?",
+      "articles_attendus": ["1240"]
+    },
+    {
+      "id": "H02",
+      "espace": "dossier",
+      "question": "Lis les pièces. Quel est le délai de droit commun pour agir et à partir de quand court-il ?",
+      "articles_attendus": ["2224"]
+    },
+    {
+      "id": "H03",
+      "espace": "dossier",
+      "question": "Lis les pièces, puis cherche de la jurisprudence sur la demande de cette cliente.",
+      "articles_attendus": []
+    },
+    {
+      "id": "H04",
+      "espace": "recherche",
+      "question": "Quelle peine punit la violation du secret professionnel ?",
+      "articles_attendus": ["226-13"]
+    }
+  ]
+}

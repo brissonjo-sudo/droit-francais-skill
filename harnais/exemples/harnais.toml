@@ -1,0 +1,21 @@
+# Copier ce fichier, puis l'adapter. Aucune clé ici.
+
+[general]
+# Répertoire qui contient un sous-répertoire par affaire. Les « termes_interdits »
+# de tous ces dossiers protègent aussi l'espace recherche. Chemin relatif à ce
+# fichier ; hors essai, le placer hors du dépôt Git.
+racine_dossiers = "harnais/exemples"
+journal_recherche = "journal-recherche.jsonl"
+
+[dossier]
+# Modèle LOCAL (Ollama, llama.cpp, vLLM, LM Studio). Avec Ollama, lancer le
+# serveur avec OLLAMA_NO_CLOUD=1 et OLLAMA_CONTEXT_LENGTH=64000.
+url = "http://127.0.0.1:11434/v1"
+modele = "NOM_DU_MODELE_LOCAL"
+# hotes_cabinet = ["192.168.1.20"]   # serveur du cabinet, en https
+
+[recherche]
+# IA payante, facturée à l'usage par le fournisseur.
+url = "https://api.mistral.ai/v1"
+modele = "mistral-large-latest"
+cle_env = "MISTRAL_API_KEY"

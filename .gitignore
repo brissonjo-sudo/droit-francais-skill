@@ -41,3 +41,9 @@ tests/bench/runs/
 
 # Index Graphify local régénérable, distinct des sources du connecteur.
 /graphify-out/
+
+# Prototype harnais : configuration et journaux locaux, jamais versionnés.
+harnais.toml
+journal.jsonl
+journal-recherche.jsonl
+!harnais/exemples/harnais.toml
