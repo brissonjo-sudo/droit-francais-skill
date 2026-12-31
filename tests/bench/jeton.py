@@ -19,19 +19,26 @@ Stdlib uniquement (urllib), comme le reste des sondes du dépôt.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
+import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent.parent
+if str(RACINE) not in sys.path:
+    sys.path.insert(0, str(RACINE))
+
+from mcp_server.catalog import HOTE_PONT, vise_le_pont  # noqa: E402
 
 EMETTEUR_DEFAUT = "https://dev-7soa32jfmxpejzhs.eu.auth0.com"
 # Le pont range les clés PISTE par compte utilisateur : un jeton machine à
-# machine n'en a pas, donc l'échange est refusé pour lui avant tout appel.
-HOTE_PONT = "droit-francais-pont.onrender.com"
-AUDIENCE_DEFAUT = "https://droit-francais-pont.onrender.com/mcp"
+# machine n'en a pas, il est donc refusé pour lui avant tout appel.
+AUDIENCE_DEFAUT = f"https://{HOTE_PONT}/mcp"
 
 # Marge sous l'expiration : au-delà, on renouvelle plutôt que risquer un 401
 # au milieu d'un cas déjà lancé.
@@ -78,16 +85,62 @@ def _refuser_jeton_etranger(valeur: str) -> None:
         )
 
 
-def obtenir(*, timeout_s: int = 30) -> Jeton:
-    """Rend un jeton d'accès, depuis l'environnement ou par échange Auth0.
+def _meme_ressource(audience: object, destination: str) -> bool:
+    return isinstance(audience, str) and audience.rstrip("/") == destination.rstrip("/")
 
-    Un ``MCP_ACCESS_TOKEN`` déjà exporté est utilisé tel quel — c'est le mode
-    d'emploi de `check_live_tools.py`, et il évite un échange inutile quand
-    l'utilisateur dispose déjà d'un jeton valide.
+
+def _controler_jeton_fourni(valeur: str, destination: str) -> None:
+    """Refuse d'envoyer un jeton à une cible pour laquelle il n'est pas émis.
+
+    La signature n'est pas vérifiée ici (c'est le rôle du serveur) : la charge
+    utile est lue pour rapprocher audience et identité de la destination. Aucun
+    contenu du jeton n'est recopié dans les messages.
+    """
+    try:
+        _, charge, _ = valeur.split(".")
+        revendications = json.loads(
+            base64.urlsafe_b64decode(charge + "=" * (-len(charge) % 4))
+        )
+    except ValueError:
+        revendications = None
+    if not isinstance(revendications, dict):
+        raise JetonIndisponible(
+            "MCP_ACCESS_TOKEN n'est pas un jeton lisible : son audience ne peut "
+            "pas être rapprochée de la cible"
+        )
+
+    audience = revendications.get("aud")
+    audiences = audience if isinstance(audience, list) else [audience]
+    if not any(_meme_ressource(a, destination) for a in audiences):
+        raise JetonIndisponible(
+            "MCP_ACCESS_TOKEN n'est pas émis pour la cible (--url) : il n'est pas envoyé"
+        )
+
+    if vise_le_pont(destination):
+        sujet = revendications.get("sub")
+        if (
+            revendications.get("gty") == "client-credentials"
+            or not isinstance(sujet, str)
+            or not sujet
+            or sujet.endswith("@clients")
+        ):
+            raise JetonIndisponible(
+                "MCP_ACCESS_TOKEN n'est pas le jeton d'un compte utilisateur, "
+                "le seul qui ait des clés PISTE sur le pont"
+            )
+
+
+def obtenir(destination: str = AUDIENCE_DEFAUT, *, timeout_s: int = 30) -> Jeton:
+    """Rend un jeton d'accès émis pour ``destination``, l'adresse visée.
+
+    Un ``MCP_ACCESS_TOKEN`` déjà exporté évite l'échange Auth0, à condition que
+    son audience soit la destination. Pour l'échange, ``AUTH0_AUDIENCE`` peut
+    être omise ; renseignée, elle doit désigner la même adresse.
     """
     direct = os.environ.get("MCP_ACCESS_TOKEN")
     if direct:
         _refuser_jeton_etranger(direct)
+        _controler_jeton_fourni(direct, destination)
         # Durée inconnue : on la suppose courte pour forcer un renouvellement
         # par échange si l'exécution se prolonge.
         return Jeton(direct, time.time() + 3600)
@@ -100,8 +153,12 @@ def obtenir(*, timeout_s: int = 30) -> Jeton:
             "l'environnement — le bras C ne peut pas atteindre le serveur MCP"
         )
 
-    audience = os.environ.get("AUTH0_AUDIENCE") or AUDIENCE_DEFAUT
-    if urllib.parse.urlsplit(audience).hostname == HOTE_PONT:
+    audience = os.environ.get("AUTH0_AUDIENCE") or destination
+    if not _meme_ressource(audience, destination):
+        raise JetonIndisponible(
+            "AUTH0_AUDIENCE ne désigne pas la cible (--url) : corriger l'une ou l'autre"
+        )
+    if vise_le_pont(destination):
         raise JetonIndisponible(
             "le pont range les clés PISTE par compte : un jeton machine à machine "
             "n'en a pas. Fournir MCP_ACCESS_TOKEN d'un compte qui les a "

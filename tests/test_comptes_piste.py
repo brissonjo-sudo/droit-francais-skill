@@ -234,7 +234,9 @@ class CompteHttpTests(OAuthServerCase):
 
         self.assertEqual(noms - EXPECTED_TOOLS, ACCOUNT_TOOL_NAMES)
         # La sonde de production accepte ces déclarations réelles, annotations comprises.
-        self.assertEqual(sonde._controler_decouverte(outils), 2)
+        self.assertEqual(
+            sonde._controler_decouverte(outils, "https://droit-francais-pont.onrender.com/mcp"), 2
+        )
 
     def _lien(self, sub="auth0|c") -> str:
         resultat = self.call_tool(self.token(sub=sub), "configurer_cles_piste", {})

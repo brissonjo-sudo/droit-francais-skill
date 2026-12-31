@@ -42,7 +42,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from mcp_server.catalog import ACCOUNT_TOOL_NAMES, EXPECTED_TOOLS  # noqa: E402
+from mcp_server.catalog import (  # noqa: E402
+    ACCOUNT_TOOL_NAMES,
+    EXPECTED_TOOLS,
+    catalogue_conforme,
+)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -183,23 +187,21 @@ async def _verifier_le_jeton(client: httpx2.AsyncClient, url: str) -> None:
         )
 
 
-def _controler_decouverte(outils) -> int:
+def _controler_decouverte(outils, url: str) -> int:
     """Contrôle les noms et les annotations, sans appeler aucun outil.
 
     Les deux outils de compte du pont sont contrôlés sur leurs annotations mais
     jamais appelés : ``oublier_cles_piste`` détruit des données. Rend le nombre
     d'outils de compte présents (0 ou 2).
     """
-    noms = {outil.name for outil in outils}
-    comptes = noms & ACCOUNT_TOOL_NAMES
-    if noms - ACCOUNT_TOOL_NAMES != EXPECTED_TOOLS or comptes not in (
-        set(), set(ACCOUNT_TOOL_NAMES)
-    ):
+    noms = [outil.name for outil in outils]
+    if not catalogue_conforme(noms, url):
         raise SondeError(
             f"outils inattendus : {sorted(noms)} "
-            f"(attendus : {sorted(EXPECTED_TOOLS)}, plus sur le pont "
-            f"{sorted(ACCOUNT_TOOL_NAMES)})"
+            f"(attendus : {sorted(EXPECTED_TOOLS)}, plus {sorted(ACCOUNT_TOOL_NAMES)}, "
+            "obligatoires sur le pont)"
         )
+    comptes = ACCOUNT_TOOL_NAMES.intersection(noms)
     for outil in outils:
         annotations = outil.annotations
         constate = (
@@ -235,7 +237,7 @@ async def sonder(url: str, token: str) -> None:
 
                 # ---- 1. Découverte des outils -----------------------------
                 listes = await session.list_tools()
-                comptes = _controler_decouverte(listes.tools)
+                comptes = _controler_decouverte(listes.tools, url)
                 print(
                     f"✅ {len(EXPECTED_TOOLS)} outils de lecture découverts et annotés ; "
                     f"{comptes} outil(s) de compte contrôlé(s) sans appel."

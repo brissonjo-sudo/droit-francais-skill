@@ -18,6 +18,9 @@ MCP, sur le patron de `test_live_probe.py`.
 
 from __future__ import annotations
 
+import base64
+import contextlib
+import io
 import json
 import subprocess
 import sys
@@ -41,6 +44,15 @@ from mcp_server.catalog import ACCOUNT_TOOL_NAMES, TOOL_NAMES  # noqa: E402
 
 FIXTURES = TESTS / "fixtures" / "bench"
 CORPUS = TESTS / "bench-cases.csv"
+
+_PONT = "https://droit-francais-pont.onrender.com/mcp"
+_IDENTIFIANTS_FICTIFS = {"AUTH0_CLIENT_ID": "id-fictif", "AUTH0_CLIENT_SECRET": "secret-fictif"}
+
+
+def _faux_jwt(**revendications) -> str:
+    """Jeton fictif, non signé : seule sa charge utile est lue par le banc."""
+    charge = base64.urlsafe_b64encode(json.dumps(revendications).encode()).decode()
+    return f"eyJhbGciOiJSUzI1NiJ9.{charge.rstrip('=')}.signature-fictive"
 
 
 def _trace_avec(appels: list[Appel], texte: str, **kwargs) -> Trace:
@@ -771,8 +783,7 @@ class ChargementDesIdentifiants(unittest.TestCase):
     def test_l_echange_machine_a_machine_est_refuse_contre_le_pont(self):
         from bench.jeton import JetonIndisponible, obtenir
 
-        identifiants = {"AUTH0_CLIENT_ID": "id-fictif", "AUTH0_CLIENT_SECRET": "secret-fictif"}
-        with mock.patch.dict("os.environ", identifiants, clear=True), mock.patch(
+        with mock.patch.dict("os.environ", _IDENTIFIANTS_FICTIFS, clear=True), mock.patch(
             "urllib.request.urlopen", side_effect=AssertionError("aucun appel attendu")
         ), self.assertRaises(JetonIndisponible) as capture:
             obtenir()
@@ -781,8 +792,92 @@ class ChargementDesIdentifiants(unittest.TestCase):
     def test_un_jeton_mcp_legitime_est_accepte(self):
         from bench.jeton import obtenir
 
-        with mock.patch.dict("os.environ", {"MCP_ACCESS_TOKEN": "eyJhbGciOiJSUzI1NiJ9.charge.signature"}):
-            self.assertTrue(obtenir().valeur.startswith("eyJ"))
+        for audience in (_PONT, [_PONT, "https://emetteur.example/userinfo"]):
+            jeton = _faux_jwt(aud=audience, sub="auth0|compte-fictif")
+            with mock.patch.dict("os.environ", {"MCP_ACCESS_TOKEN": jeton}):
+                self.assertEqual(obtenir().valeur, jeton)
+
+    def test_un_jeton_qui_ne_vise_pas_la_cible_n_est_pas_envoye(self):
+        from bench.jeton import JetonIndisponible, obtenir
+
+        autre = "https://instance.example/mcp"
+        cas = {
+            "audience d'une autre instance": (_faux_jwt(aud=autre, sub="auth0|a"), _PONT),
+            "cible détournée par --url": (_faux_jwt(aud=_PONT, sub="auth0|a"), autre),
+            "audience absente": (_faux_jwt(sub="auth0|a"), _PONT),
+            "jeton illisible": ("eyJhbGciOiJSUzI1NiJ9.charge.signature", _PONT),
+            "machine, par gty": (_faux_jwt(aud=_PONT, sub="x", gty="client-credentials"), _PONT),
+            "machine, par sujet": (_faux_jwt(aud=_PONT, sub="abc@clients"), _PONT),
+            "sans identité": (_faux_jwt(aud=_PONT), _PONT),
+        }
+        for nom, (jeton, cible) in cas.items():
+            with self.subTest(nom), mock.patch.dict(
+                "os.environ", {"MCP_ACCESS_TOKEN": jeton}
+            ), self.assertRaises(JetonIndisponible) as capture:
+                obtenir(cible)
+            self.assertNotIn(jeton, str(capture.exception))
+
+    def test_une_audience_discordante_est_refusee_avant_l_echange(self):
+        from bench.jeton import JetonIndisponible, obtenir
+
+        environnement = {**_IDENTIFIANTS_FICTIFS, "AUTH0_AUDIENCE": "https://a.example/mcp"}
+        with mock.patch.dict("os.environ", environnement, clear=True), mock.patch(
+            "urllib.request.urlopen", side_effect=AssertionError("aucun appel attendu")
+        ), self.assertRaises(JetonIndisponible) as capture:
+            obtenir("https://b.example/mcp")
+        self.assertIn("AUTH0_AUDIENCE", str(capture.exception))
+
+    def test_l_echange_demande_l_audience_de_la_cible(self):
+        from bench.jeton import obtenir
+
+        reponse = mock.MagicMock()
+        reponse.__enter__.return_value.read.return_value = b'{"access_token": "jeton-fictif"}'
+        with mock.patch.dict("os.environ", _IDENTIFIANTS_FICTIFS, clear=True), mock.patch(
+            "urllib.request.urlopen", return_value=reponse
+        ) as appel:
+            obtenir("https://instance.example/mcp")
+        self.assertEqual(
+            json.loads(appel.call_args.args[0].data)["audience"],
+            "https://instance.example/mcp",
+        )
+
+    def test_le_catalogue_de_la_cible_est_controle(self):
+        from bench.controle_catalogue import CatalogueRefuse, verifier
+        from mcp_server.catalog import ACCOUNT_TOOL_NAMES, TOOL_NAMES
+
+        complet = [*TOOL_NAMES, *ACCOUNT_TOOL_NAMES]
+        verifier(_PONT, "j", lister=lambda *_: complet)
+        verifier("https://instance.example/mcp", "j", lister=lambda *_: list(TOOL_NAMES))
+
+        def panne(*_):
+            raise RuntimeError("Authorization: Bearer secret-fictif")
+
+        cas = {
+            "outil inconnu": lambda *_: [*complet, "outil_inconnu"],
+            "outil manquant": lambda *_: complet[1:],
+            "pont sans outils de compte": lambda *_: list(TOOL_NAMES),
+            "pagination sans fin": lambda *_: None,
+            "cible injoignable": panne,
+        }
+        for nom, lister in cas.items():
+            with self.subTest(nom), self.assertRaises(CatalogueRefuse) as capture:
+                verifier(_PONT, "j", lister=lister)
+            self.assertNotIn("secret-fictif", str(capture.exception))
+
+    def test_un_outil_inconnu_arrete_le_banc_avant_tout_appel_au_modele(self):
+        from mcp_server.catalog import ACCOUNT_TOOL_NAMES, TOOL_NAMES
+
+        jeton = _faux_jwt(aud=_PONT, sub="auth0|compte-fictif")
+        outils = [*TOOL_NAMES, *ACCOUNT_TOOL_NAMES, "outil_inconnu"]
+        erreurs = io.StringIO()
+        with mock.patch.dict("os.environ", {"MCP_ACCESS_TOKEN": jeton}), mock.patch(
+            "bench.controle_catalogue.lister_outils", return_value=outils
+        ), mock.patch.object(
+            run_bench.agents, "backend", side_effect=AssertionError("aucun backend attendu")
+        ), contextlib.redirect_stderr(erreurs):
+            code = run_bench.main(["--bras", "C", "--sans-juge"])
+        self.assertEqual(code, 2)
+        self.assertIn("outil_inconnu", erreurs.getvalue())
 
     def test_aucun_env_reel_n_est_suivi_par_git(self):
         """Le modèle est commité ; un `.env` renseigné ne doit jamais l'être.

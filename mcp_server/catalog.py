@@ -12,6 +12,9 @@ test de protocole stdio de `tests/test_mcp_app.py`.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
+from urllib.parse import urlsplit
+
 #: Outils annoncés au client, dans l'ordre de déclaration du serveur.
 TOOL_NAMES: tuple[str, ...] = (
     "search",
@@ -37,3 +40,26 @@ ACCOUNT_TOOL_NAMES: frozenset[str] = frozenset(
 
 #: Même contrat, sous la forme attendue par les comparaisons d'ensembles.
 EXPECTED_TOOLS: frozenset[str] = frozenset(TOOL_NAMES)
+
+#: Hôte du service public à clés personnelles : le seul où les outils de compte
+#: sont obligatoires, et où un jeton machine à machine ne sert à rien.
+HOTE_PONT = "droit-francais-pont.onrender.com"
+
+
+def vise_le_pont(url: str) -> bool:
+    return (urlsplit(url).hostname or "").rstrip(".") == HOTE_PONT
+
+
+def catalogue_conforme(noms: Iterable[str], url: str) -> bool:
+    """Catalogue exact de la cible, sans outil en plus, en moins ou en double.
+
+    Sur le pont : les lectures et les deux outils de compte. Ailleurs : les
+    lectures, avec ou sans les deux outils de compte.
+    """
+    recus = list(noms)
+    uniques = frozenset(recus)
+    if len(recus) != len(uniques):
+        return False
+    if uniques == EXPECTED_TOOLS | ACCOUNT_TOOL_NAMES:
+        return True
+    return uniques == EXPECTED_TOOLS and not vise_le_pont(url)

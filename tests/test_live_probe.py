@@ -29,6 +29,8 @@ if str(TESTS) not in sys.path:
 import check_live_tools as sonde  # noqa: E402
 
 SONDE = ROOT / "tests" / "check_live_tools.py"
+PONT = "https://droit-francais-pont.onrender.com/mcp"
+AUTRE = "https://instance.example/mcp"
 
 
 def resultat(*, charge=None, erreur=False, texte=""):
@@ -64,19 +66,25 @@ class CouvertureSondeProductionTests(unittest.TestCase):
         return outils
 
     def test_la_decouverte_controle_aussi_les_outils_de_compte(self) -> None:
-        self.assertEqual(sonde._controler_decouverte(self._pont()), 2)
+        self.assertEqual(sonde._controler_decouverte(self._pont(), PONT), 2)
+        self.assertEqual(sonde._controler_decouverte(self._pont(), AUTRE), 2)
         sans_compte = [self._outil(nom) for nom in EXPECTED_TOOLS]
-        self.assertEqual(sonde._controler_decouverte(sans_compte), 0)
+        self.assertEqual(sonde._controler_decouverte(sans_compte, AUTRE), 0)
+        # Sur le pont, leur absence est un écart de déploiement.
+        with self.assertRaises(sonde.SondeError):
+            sonde._controler_decouverte(sans_compte, PONT)
 
     def test_la_decouverte_refuse_un_ecart(self) -> None:
         cas = {
             "outil inconnu": self._pont() + [self._outil("outil_inconnu")],
             "un seul outil de compte": self._pont()[:-1],
+            "outil en double": self._pont() + [self._outil("search")],
             "destructif annoncé anodin": self._pont(destructif=False),
         }
         for nom, outils in cas.items():
-            with self.subTest(nom), self.assertRaises(sonde.SondeError):
-                sonde._controler_decouverte(outils)
+            for url in (PONT, AUTRE):
+                with self.subTest(nom, url=url), self.assertRaises(sonde.SondeError):
+                    sonde._controler_decouverte(outils, url)
 
     @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "bash requis")
     def test_le_workflow_refuse_le_pont_et_une_cible_vide(self) -> None:

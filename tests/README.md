@@ -178,6 +178,23 @@ Les bras C et D n'autorisent que les outils de lecture ; les deux outils de
 compte sont retirés du contexte du modèle. Le jeton obtenu par échange Auth0 n'est
 ni écrit sur disque, ni passé en ligne de commande.
 
+Contre un serveur distant, deux contrôles précèdent tout appel au modèle :
+
+- **jeton et cible** : l'audience du jeton (et `AUTH0_AUDIENCE` si elle est
+  renseignée) doit être l'adresse `--url`. Sur le pont, un jeton machine à
+  machine ou illisible est refusé. La signature reste vérifiée par le serveur ;
+- **catalogue** (`bench/controle_catalogue.py`, SDK MCP requis :
+  `requirements-mcp.txt`) : les outils publiés doivent être exactement ceux
+  attendus. Un outil inconnu arrête le banc.
+
+Le second contrôle existe parce que la CLI ne retire du contexte que des noms
+connus : un outil inconnu resterait visible, même si son appel est refusé. Le
+témoin se rejoue sans modèle ni identifiant :
+
+```bash
+python tests/check_bench_exposure.py
+```
+
 **Deux pièges constatés en pratique :**
 
 - Un jeton d'abonnement Claude (préfixe `sk-ant-`) rangé dans
@@ -286,7 +303,8 @@ python tests/check_oauth_metadata.py https://domaine.example --discover
 ```
 
 `check_live_tools.py` valide les **outils contre le service déployé**, avec
-un vrai jeton : découverte et annotations, appel effectif de chaque outil de
+un vrai jeton : découverte et annotations (sur le pont, les deux outils de
+compte sont exigés), appel effectif de chaque outil de
 lecture (les outils de compte du pont sont contrôlés sans être appelés),
 latence des premiers appels Légifrance et Judilibre, lectures avec texte,
 datation, provenance, parcours `search → fetch` et article inexistant. Lorsque
