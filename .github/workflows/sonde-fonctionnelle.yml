@@ -1,13 +1,14 @@
 name: Sonde fonctionnelle
 
-# Appelle réellement les six outils du service déployé, avec un vrai jeton
+# Appelle réellement les outils de lecture d'un service déployé, avec un vrai jeton
 # OAuth, et exige de chaque réponse sa provenance officielle et sa datation
 # explicite — dont applicable_at_as_of_date à la lecture d'un article.
 # Lecture : docs/exploitation.md, § « Sonde fonctionnelle ».
 #
-# La cible par défaut est le pont, qui range les clés PISTE par compte
-# utilisateur : le jeton machine à machine demandé ci-dessous n'en a pas. En
-# l'état, ce workflow ne valide donc pas le pont (docs/exploitation.md).
+# Ce workflow ne sert qu'à une instance qui détient elle-même ses clés PISTE.
+# Le pont les range par compte utilisateur : le jeton machine à machine demandé
+# ci-dessous n'en a pas, et le pont est refusé dès la première étape
+# (docs/exploitation.md).
 #
 # Déclenchement manuel uniquement, et c'est délibéré. Contrairement à
 # « Surveillance », cette sonde consomme le quota PISTE du titulaire des clés à
@@ -35,9 +36,9 @@ on:
           - gemini-catalogue
           - gemini-tokens
       url:
-        description: "URL complète du endpoint MCP à sonder (sert aussi d'audience du jeton)"
+        description: "URL /mcp d'une instance à clés serveur (sert aussi d'audience) ; le pont est refusé"
         required: false
-        default: "https://droit-francais-pont.onrender.com/mcp"
+        default: ""
       issuer:
         description: "Émetteur OAuth qui délivre le jeton"
         required: false
@@ -62,6 +63,19 @@ jobs:
     # d'instance Render de plus de trente secondes avant le premier appel.
     timeout-minutes: 15
     steps:
+      - name: Refuser une cible que ce workflow ne sait pas sonder
+        env:
+          MCP_PROBE_URL: ${{ inputs.url }}
+        run: |
+          case "${MCP_PROBE_URL,,}" in
+            "")
+              echo "::error::saisir l'URL d'une instance à clés serveur ; aucune cible par défaut."
+              exit 1 ;;
+            *droit-francais-pont.onrender.com*)
+              echo "::error::le pont exige le jeton d'un compte : lancer tests/check_live_tools.py depuis un poste."
+              exit 1 ;;
+          esac
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
@@ -166,7 +180,7 @@ jobs:
           print(f"Jeton obtenu ; expire dans {charge.get('expires_in', '?')} s.")
           PY
 
-      - name: Sonder les six outils
+      - name: Sonder les outils de lecture
         # MCP_ACCESS_TOKEN vient de l'étape précédente par GITHUB_ENV : la sonde
         # le lit dans l'environnement et refuse de l'accepter en argument.
         env:

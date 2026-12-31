@@ -194,19 +194,24 @@ La [politique de confidentialité](privacy-policy.md), les
 1. Utiliser l'origine HTTPS stable
    `https://droit-francais-pont.onrender.com`. Le changement ultérieur de
    l'origine (`scheme`, hôte ou port) peut imposer une nouvelle soumission.
-2. Tester `/mcp` avec MCP Inspector, puis chaque outil avec résultats, erreurs,
-   identifiants absents et entrées invalides.
-
-   Une sonde locale automatisée est également fournie :
+2. Vérifier le pont sans jeton, puis avec le jeton d'un compte qui a
+   enregistré ses clés PISTE, placé dans `MCP_ACCESS_TOKEN` :
 
    ```bash
-   python tests/check_mcp_http.py https://droit-francais-pont.onrender.com/mcp
+   python tests/check_oauth_metadata.py https://droit-francais-pont.onrender.com --discover
+   python tests/check_live_tools.py
    ```
+
+   `tests/check_mcp_http.py` n'envoie aucun jeton et n'attend que les outils de
+   lecture : il ne vaut que pour un serveur local sans authentification, pas
+   pour le pont.
 3. Dans ChatGPT, activer le mode développeur et créer une application MCP avec
    l'URL complète `https://droit-francais-pont.onrender.com/mcp`. Le pont demande
    d'abord un client OAuth pour ChatGPT, pas encore configuré
    ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)).
-4. Vérifier les six outils. Ils doivent annoncer : `readOnlyHint: true`,
+4. Vérifier les outils. Le pont ajoute aux outils de lecture deux outils de
+   compte, dont `oublier_cles_piste`, destructif : ne pas l'appeler pour un
+   essai. Les outils de lecture doivent annoncer : `readOnlyHint: true`,
    `destructiveHint: false` et `openWorldHint: false` : ils ne modifient
    aucun état publiquement visible d'internet, même s'ils consultent des API
    externes et consomment leurs quotas.

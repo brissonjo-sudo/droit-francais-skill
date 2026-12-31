@@ -162,7 +162,7 @@ python tests/bench/resume.py bench/runs/x.jsonl --baseline bench/baselines/…
 
 | Variable | Fichier | Utilité |
 |---|---|---|
-| `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | **`.env`** à la racine (modèle : `.env.example`) | bras C — échangés contre un jeton court au démarrage |
+| `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | **`.env`** à la racine (modèle : `.env.example`) | bras C contre une instance à clés côté serveur ; échange refusé pour le pont |
 | `MCP_ACCESS_TOKEN` | idem ; **nécessaire contre le pont** | jeton d'un compte utilisateur ayant enregistré ses clés PISTE ; court-circuite l'échange ci-dessus |
 | `CLAUDE_CODE_OAUTH_TOKEN` | idem, facultatif | quand le trousseau est expiré (voir ci-dessous) |
 | `LEGIFRANCE_*`, `JUDILIBRE_KEY_ID` | **`skill/scripts/.env`** (modèle voisin) | uniquement `--mcp-local` |
@@ -173,7 +173,9 @@ suivi. Une variable **déjà exportée** garde la priorité sur le fichier.
 
 En mode par défaut, les clés PISTE ne sont pas nécessaires en local : le pont
 utilise celles que le compte du jeton a enregistrées. L'échange Auth0 machine à
-machine n'a pas de compte et ne suffit donc pas. Le jeton obtenu par échange Auth0 n'est
+machine n'a pas de compte : le banc le refuse pour le pont, avant tout appel.
+Les bras C et D n'autorisent que les outils de lecture ; les deux outils de
+compte sont retirés du contexte du modèle. Le jeton obtenu par échange Auth0 n'est
 ni écrit sur disque, ni passé en ligne de commande.
 
 **Deux pièges constatés en pratique :**
@@ -244,7 +246,7 @@ signification, qualité générale). Inclut une sonde d'hallucination
 python tests/test_tools.py
 ```
 
-`test_mcp_app.py` couvre le contrat des six outils, le masquage des secrets,
+`test_mcp_app.py` couvre le contrat des outils, le masquage des secrets,
 les limites de capacité, la configuration de production, les annotations et
 une session MCP `stdio` réelle. `test_deployment.py` contrôle le paquet Docker
 sans lancer de conteneur.
@@ -263,7 +265,7 @@ et le comportement du contrôle de portée dans ses deux réglages. Aucun secret
 n'est lu, aucun jeton réel n'est nécessaire.
 
 Le CI démarre en plus le serveur Streamable HTTP, vérifie `/health`, initialise
-une vraie session sur `/mcp`, découvre les six outils, puis construit l'image
+une vraie session sur `/mcp`, découvre les outils, puis construit l'image
 Docker. La même sonde HTTP peut viser un déploiement de test :
 
 ```bash
@@ -283,8 +285,9 @@ de découverte :
 python tests/check_oauth_metadata.py https://domaine.example --discover
 ```
 
-`check_live_tools.py` valide les **six outils contre le service déployé**, avec
-un vrai jeton : découverte et annotations, appel effectif de chacun des six,
+`check_live_tools.py` valide les **outils contre le service déployé**, avec
+un vrai jeton : découverte et annotations, appel effectif de chaque outil de
+lecture (les outils de compte du pont sont contrôlés sans être appelés),
 latence des premiers appels Légifrance et Judilibre, lectures avec texte,
 datation, provenance, parcours `search → fetch` et article inexistant. Lorsque
 les valeurs des clés fournisseur existent localement, la sonde vérifie aussi
@@ -299,7 +302,7 @@ python tests/check_live_tools.py
 
 Sans jeton local, le workflow manuel **Sonde fonctionnelle**
 (`.github/workflows/sonde-fonctionnelle.yml`) exécute le même parcours depuis
-GitHub. Il ne stocke pas de jeton — un jeton expire, les identifiants non : les
+GitHub, contre une instance à clés côté serveur seulement : il refuse le pont. Il ne stocke pas de jeton — un jeton expire, les identifiants non : les
 secrets de dépôt `AUTH0_CLIENT_ID` et `AUTH0_CLIENT_SECRET` sont échangés contre
 un jeton neuf à chaque exécution. Il n'est pas planifié : chaque exécution
 consomme le quota PISTE.

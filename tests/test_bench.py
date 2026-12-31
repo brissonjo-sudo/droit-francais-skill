@@ -37,6 +37,7 @@ from bench.cadence import Cadence  # noqa: E402
 from bench.flux import Appel, Trace, analyser, identifiants  # noqa: E402
 from bench.journal import Journal, deja_faits  # noqa: E402
 from bench.resume import agreger, comparer, rendre  # noqa: E402
+from mcp_server.catalog import ACCOUNT_TOOL_NAMES, TOOL_NAMES  # noqa: E402
 
 FIXTURES = TESTS / "fixtures" / "bench"
 CORPUS = TESTS / "bench-cases.csv"
@@ -435,7 +436,13 @@ class LigneDeCommande(unittest.TestCase):
     def test_bras_C_restreint_les_outils_au_connecteur(self):
         commande = self._commande("C", Path("/tmp/mcp.json"))
         self.assertIn("--mcp-config", commande)
-        self.assertIn("mcp__droit-francais__*", commande)
+        debut = commande.index("--allowedTools") + 1
+        fin = commande.index("--disallowedTools")
+        self.assertEqual(
+            commande[debut:fin], [f"mcp__droit-francais__{nom}" for nom in TOOL_NAMES]
+        )
+        for nom in ACCOUNT_TOOL_NAMES:
+            self.assertIn(f"mcp__droit-francais__{nom}", commande[fin:])
         self.assertIn("--disallowedTools", commande)
         self.assertIn("WebSearch", commande)
 
@@ -760,6 +767,16 @@ class ChargementDesIdentifiants(unittest.TestCase):
         message = str(capture.exception)
         self.assertIn("CLAUDE_CODE_OAUTH_TOKEN", message)
         self.assertNotIn("xxxx", message)  # la valeur ne doit pas figurer dans le message
+
+    def test_l_echange_machine_a_machine_est_refuse_contre_le_pont(self):
+        from bench.jeton import JetonIndisponible, obtenir
+
+        identifiants = {"AUTH0_CLIENT_ID": "id-fictif", "AUTH0_CLIENT_SECRET": "secret-fictif"}
+        with mock.patch.dict("os.environ", identifiants, clear=True), mock.patch(
+            "urllib.request.urlopen", side_effect=AssertionError("aucun appel attendu")
+        ), self.assertRaises(JetonIndisponible) as capture:
+            obtenir()
+        self.assertIn("MCP_ACCESS_TOKEN", str(capture.exception))
 
     def test_un_jeton_mcp_legitime_est_accepte(self):
         from bench.jeton import obtenir

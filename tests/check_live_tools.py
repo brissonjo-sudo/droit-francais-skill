@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Valide les six outils contre le service déployé, avec un vrai jeton.
+"""Valide les outils contre le service déployé, avec un vrai jeton.
 
 Cette sonde couvre la part automatisable de la validation de bout en bout :
-découverte puis appel des six outils, lectures avec texte et provenance
+découverte puis appel des outils de lecture, lectures avec texte et provenance
 officielle, datation explicite, absence non inventée et contrôle anti-secret.
 Elle ne remplace pas le parcours ChatGPT — seul celui-ci prouve qu'un
 utilisateur peut se connecter — mais elle en retire tout ce qui n'a pas besoin
@@ -65,13 +65,11 @@ class SondeError(RuntimeError):
     """Défaut constaté, formulé sans recopier de valeur sensible."""
 
 
-def _outils_juridiques(outils):
-    """Écarte les outils de compte du pont, que la sonde n'appelle pas.
-
-    ``oublier_cles_piste`` détruit des données : il n'est pas en lecture seule
-    et la sonde ne doit jamais l'appeler. Tout autre outil reste contrôlé.
-    """
-    return [outil for outil in outils if outil.name not in ACCOUNT_TOOL_NAMES]
+# (lecture seule, monde ouvert, destructif) des deux outils de compte du pont.
+ANNOTATIONS_DE_COMPTE = {
+    "configurer_cles_piste": (True, False, False),
+    "oublier_cles_piste": (False, False, True),
+}
 
 
 def _attribut(objet, *noms):
@@ -185,6 +183,35 @@ async def _verifier_le_jeton(client: httpx2.AsyncClient, url: str) -> None:
         )
 
 
+def _controler_decouverte(outils) -> int:
+    """Contrôle les noms et les annotations, sans appeler aucun outil.
+
+    Les deux outils de compte du pont sont contrôlés sur leurs annotations mais
+    jamais appelés : ``oublier_cles_piste`` détruit des données. Rend le nombre
+    d'outils de compte présents (0 ou 2).
+    """
+    noms = {outil.name for outil in outils}
+    comptes = noms & ACCOUNT_TOOL_NAMES
+    if noms - ACCOUNT_TOOL_NAMES != EXPECTED_TOOLS or comptes not in (
+        set(), set(ACCOUNT_TOOL_NAMES)
+    ):
+        raise SondeError(
+            f"outils inattendus : {sorted(noms)} "
+            f"(attendus : {sorted(EXPECTED_TOOLS)}, plus sur le pont "
+            f"{sorted(ACCOUNT_TOOL_NAMES)})"
+        )
+    for outil in outils:
+        annotations = outil.annotations
+        constate = (
+            _attribut(annotations, "readOnlyHint", "read_only_hint"),
+            _attribut(annotations, "openWorldHint", "open_world_hint"),
+            _attribut(annotations, "destructiveHint", "destructive_hint"),
+        )
+        if constate != ANNOTATIONS_DE_COMPTE.get(outil.name, (True, False, False)):
+            raise SondeError(f"annotations de sécurité invalides pour {outil.name}")
+    return len(comptes)
+
+
 async def sonder(url: str, token: str) -> None:
     async with httpx2.AsyncClient(
         headers={"Authorization": f"Bearer {token}"}, timeout=90
@@ -208,25 +235,11 @@ async def sonder(url: str, token: str) -> None:
 
                 # ---- 1. Découverte des outils -----------------------------
                 listes = await session.list_tools()
-                juridiques = _outils_juridiques(listes.tools)
-                noms = {outil.name for outil in juridiques}
-                if noms != set(EXPECTED_TOOLS):
-                    raise SondeError(
-                        f"outils inattendus : {sorted(noms)} "
-                        f"(attendus : {sorted(EXPECTED_TOOLS)})"
-                    )
-                for outil in juridiques:
-                    annotations = outil.annotations
-                    lecture = _attribut(annotations, "readOnlyHint", "read_only_hint")
-                    ouvert = _attribut(annotations, "openWorldHint", "open_world_hint")
-                    destructif = _attribut(
-                        annotations, "destructiveHint", "destructive_hint"
-                    )
-                    if (lecture, ouvert, destructif) != (True, False, False):
-                        raise SondeError(
-                            f"annotations de sécurité invalides pour {outil.name}"
-                        )
-                print(f"✅ {len(EXPECTED_TOOLS)} outils découverts, tous annotés en lecture seule.")
+                comptes = _controler_decouverte(listes.tools)
+                print(
+                    f"✅ {len(EXPECTED_TOOLS)} outils de lecture découverts et annotés ; "
+                    f"{comptes} outil(s) de compte contrôlé(s) sans appel."
+                )
 
                 # ---- 2. Appel Légifrance réel -----------------------------
                 resultat, latence_legifrance = await appeler(
@@ -453,7 +466,7 @@ async def sonder(url: str, token: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Valide les six outils contre le service déployé"
+        description="Valide les outils contre le service déployé"
     )
     parser.add_argument(
         "url",
@@ -483,7 +496,7 @@ def main() -> int:
         print(f"❌ {type(exc).__name__} ; détail technique volontairement masqué")
         return 1
 
-    print("\n✅ Sonde complète des six outils validée contre la production.")
+    print("\n✅ Sonde complète des outils de lecture validée contre la production.")
     return 0
 
 

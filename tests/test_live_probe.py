@@ -7,7 +7,10 @@ import ast
 import contextlib
 import io
 import os
+import shutil
+import subprocess
 import sys
+import textwrap
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -38,18 +41,62 @@ def resultat(*, charge=None, erreur=False, texte=""):
 
 
 class CouvertureSondeProductionTests(unittest.TestCase):
-    def test_seuls_les_outils_de_compte_sont_ecartes(self) -> None:
-        noms = [
-            "search",
-            "configurer_cles_piste",
-            "oublier_cles_piste",
-            "outil_inconnu",
-        ]
-        outils = [SimpleNamespace(name=nom) for nom in noms]
+    @staticmethod
+    def _outil(nom, lecture=True, ouvert=False, destructif=False):
+        return SimpleNamespace(
+            name=nom,
+            annotations=SimpleNamespace(
+                readOnlyHint=lecture,
+                openWorldHint=ouvert,
+                destructiveHint=destructif,
+            ),
+        )
 
-        gardes = [outil.name for outil in sonde._outils_juridiques(outils)]
+    def _pont(self, **oubli):
+        outils = [self._outil(nom) for nom in sorted(EXPECTED_TOOLS)]
+        outils.append(self._outil("configurer_cles_piste"))
+        outils.append(
+            self._outil(
+                "oublier_cles_piste",
+                **{"lecture": False, "destructif": True, **oubli},
+            )
+        )
+        return outils
 
-        self.assertEqual(gardes, ["search", "outil_inconnu"])
+    def test_la_decouverte_controle_aussi_les_outils_de_compte(self) -> None:
+        self.assertEqual(sonde._controler_decouverte(self._pont()), 2)
+        sans_compte = [self._outil(nom) for nom in EXPECTED_TOOLS]
+        self.assertEqual(sonde._controler_decouverte(sans_compte), 0)
+
+    def test_la_decouverte_refuse_un_ecart(self) -> None:
+        cas = {
+            "outil inconnu": self._pont() + [self._outil("outil_inconnu")],
+            "un seul outil de compte": self._pont()[:-1],
+            "destructif annoncé anodin": self._pont(destructif=False),
+        }
+        for nom, outils in cas.items():
+            with self.subTest(nom), self.assertRaises(sonde.SondeError):
+                sonde._controler_decouverte(outils)
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "bash requis")
+    def test_le_workflow_refuse_le_pont_et_une_cible_vide(self) -> None:
+        yaml = (ROOT / ".github/workflows/sonde-fonctionnelle.yml").read_text(encoding="utf-8")
+        etape = yaml.split("Refuser une cible que ce workflow ne sait pas sonder", 1)[1]
+        script = textwrap.dedent(etape.split("run: |\n", 1)[1].split("\n      - ", 1)[0])
+        attendus = {
+            "": 1,
+            "https://droit-francais-pont.onrender.com/mcp": 1,
+            "https://DROIT-FRANCAIS-PONT.onrender.com/mcp": 1,
+            "https://instance.example/mcp": 0,
+        }
+        for url, code in attendus.items():
+            with self.subTest(url=url):
+                acheve = subprocess.run(
+                    ["bash", "-eo", "pipefail", "-c", script],
+                    env={**os.environ, "MCP_PROBE_URL": url},
+                    capture_output=True,
+                )
+                self.assertEqual(acheve.returncode, code)
 
     def test_chaque_outil_est_reellement_appele(self) -> None:
         arbre = ast.parse(SONDE.read_text(encoding="utf-8"))

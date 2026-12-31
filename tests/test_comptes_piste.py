@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import droit_francais.legifrance as legifrance_client  # noqa: E402
 from droit_francais.errors import LegifranceError  # noqa: E402
 from mcp_server.catalog import ACCOUNT_TOOL_NAMES, EXPECTED_TOOLS  # noqa: E402
+import check_live_tools as sonde  # noqa: E402
 from mcp_server.credential_store import (  # noqa: E402
     CredentialStore,
     CredentialStoreError,
@@ -228,9 +229,12 @@ class CompteHttpTests(OAuthServerCase):
     def test_le_pont_ajoute_exactement_les_outils_de_compte(self):
         import asyncio
 
-        noms = {outil.name for outil in asyncio.run(self.app.server.list_tools())}
+        outils = asyncio.run(self.app.server.list_tools())
+        noms = {outil.name for outil in outils}
 
         self.assertEqual(noms - EXPECTED_TOOLS, ACCOUNT_TOOL_NAMES)
+        # La sonde de production accepte ces déclarations réelles, annotations comprises.
+        self.assertEqual(sonde._controler_decouverte(outils), 2)
 
     def _lien(self, sub="auth0|c") -> str:
         resultat = self.call_tool(self.token(sub=sub), "configurer_cles_piste", {})

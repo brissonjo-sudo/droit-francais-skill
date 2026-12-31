@@ -17,7 +17,8 @@
   chaque compte enregistre ses clés PISTE, chiffrées, jamais renvoyées au client
 - Métadonnées de ressource protégée :
   `https://droit-francais-pont.onrender.com/.well-known/oauth-protected-resource/mcp`
-- Outils : six opérations strictement en lecture seule
+- Outils : 13 de lecture et 2 de compte, `configurer_cles_piste` et
+  `oublier_cles_piste` ; ce dernier est destructif
 
 ## Tester dans ChatGPT
 
@@ -52,8 +53,9 @@ connectors*.
    L'option `Tunnel` de la section *Connection* concerne les serveurs privés ;
    celui-ci est public.
 
-   **Il n'y a aucun champ d'authentification à remplir.** L'authentification
-   est *découverte*, pas déclarée : ChatGPT appelle `/mcp`, reçoit le `401`,
+   **L'ancien service ne demandait aucun champ d'authentification ; le pont
+   exige en plus un client OAuth pour ChatGPT, non configuré (#89).**
+   L'adresse du serveur d'autorisation est *découverte*, pas déclarée : ChatGPT appelle `/mcp`, reçoit le `401`,
    lit l'adresse de la métadonnée de ressource dans l'en-tête
    `WWW-Authenticate` et remonte jusqu'au serveur d'autorisation. Un échec à
    cette étape est donc un défaut de découverte côté serveur, jamais un réglage
@@ -86,13 +88,16 @@ connectors*.
    Les protocoles acceptés sont SSE et *streaming HTTP* ; le transport du
    service est en Streamable HTTP.
 5. Créer la connexion, puis **vérifier les outils et métadonnées découverts** :
-   les six outils doivent apparaître. L'application créée est rangée sous
+   les 15 outils du pont doivent apparaître (non constaté). L'application créée est rangée sous
    **Drafts**, avec une page de détail permettant d'activer ou désactiver
    chaque outil et de rafraîchir la découverte.
-6. Vérifier que ChatGPT découvre `search`, `fetch`, `search_articles`,
-   `get_article`, `search_case_law` et `get_decision`.
+6. Vérifier que ChatGPT découvre les 13 outils de lecture de
+   [`mcp_server/catalog.py`](../mcp_server/catalog.py) et les deux outils de
+   compte, avec leurs annotations. Ne pas appeler `oublier_cles_piste`.
 7. Exécuter les cinq scénarios positifs et les trois scénarios négatifs du
-   fichier [`chatgpt-app-submission.json`](../chatgpt-app-submission.json).
+   fichier [`chatgpt-app-submission.json`](../chatgpt-app-submission.json). Ce
+   fichier ne déclare pas les deux outils de compte : à revoir avant toute
+   soumission du pont (#89).
 8. Après toute modification des outils ou de leurs métadonnées, actualiser
    l'application dans ChatGPT pour forcer une nouvelle découverte.
 
@@ -203,10 +208,11 @@ Ce que le service conserve malgré cet écart :
   contrainte d'exploitation d'**un seul réplica** avec des plafonds inférieurs
   aux quotas réels, tant qu'aucun limiteur global n'existe. Voir
   [`audit-securite.md`](audit-securite.md) § 3 ;
-- **surface sans privilège à graduer** — six outils en lecture seule sur des
-  données exclusivement publiques (Légifrance, Judilibre). Il n'existe aucune
-  opération réservée qu'une portée viendrait distinguer d'une autre : le moindre
-  privilège est déjà le seul privilège.
+- **outils de lecture sans privilège à graduer** — ils ne portent que sur des
+  données publiques (Légifrance, Judilibre). Le pont ajoute deux outils de
+  compte, qui n'agissent que sur les clés du sujet du jeton, dont une
+  suppression : l'argument « aucune opération réservée » avancé pour l'ancien
+  service est **à réexaminer** avant toute soumission (#89).
 
 Le contrôle n'est pas abandonné. Le journal métier porte les portées reçues
 (`scopes=`) : la réactivation devient possible dès que les appels réels montrent
