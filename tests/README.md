@@ -180,12 +180,18 @@ ni écrit sur disque, ni passé en ligne de commande.
 
 Contre un serveur distant, deux contrôles précèdent tout appel au modèle :
 
-- **jeton et cible** : l'audience du jeton (et `AUTH0_AUDIENCE` si elle est
+- **jeton et cible** : l'audience du jeton, fourni ou échangé (et `AUTH0_AUDIENCE` si elle est
   renseignée) doit être l'adresse `--url`. Sur le pont, un jeton machine à
   machine ou illisible est refusé. La signature reste vérifiée par le serveur ;
 - **catalogue** (`bench/controle_catalogue.py`, SDK MCP requis :
   `requirements-mcp.txt`) : les outils publiés doivent être exactement ceux
   attendus. Un outil inconnu arrête le banc.
+
+Ces contrôles ont des limites : le banc ne vérifie pas la signature du jeton ni
+les redirections de la cible, `check_live_tools.py` ne rapproche pas le jeton de
+l'adresse visée, et le catalogue est lu une fois avant le run, pas à chaque
+session du modèle. Le dossier temporaire du témoin n'est pas un confinement du
+système.
 
 Le second contrôle existe parce que la CLI ne retire du contexte que des noms
 connus : un outil inconnu resterait visible, même si son appel est refusé. Le

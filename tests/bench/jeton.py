@@ -89,7 +89,7 @@ def _meme_ressource(audience: object, destination: str) -> bool:
     return isinstance(audience, str) and audience.rstrip("/") == destination.rstrip("/")
 
 
-def _controler_jeton_fourni(valeur: str, destination: str) -> None:
+def _controler_jeton(valeur: str, destination: str, origine: str) -> None:
     """Refuse d'envoyer un jeton à une cible pour laquelle il n'est pas émis.
 
     La signature n'est pas vérifiée ici (c'est le rôle du serveur) : la charge
@@ -105,7 +105,7 @@ def _controler_jeton_fourni(valeur: str, destination: str) -> None:
         revendications = None
     if not isinstance(revendications, dict):
         raise JetonIndisponible(
-            "MCP_ACCESS_TOKEN n'est pas un jeton lisible : son audience ne peut "
+            f"{origine} n'est pas un jeton lisible : son audience ne peut "
             "pas être rapprochée de la cible"
         )
 
@@ -113,7 +113,7 @@ def _controler_jeton_fourni(valeur: str, destination: str) -> None:
     audiences = audience if isinstance(audience, list) else [audience]
     if not any(_meme_ressource(a, destination) for a in audiences):
         raise JetonIndisponible(
-            "MCP_ACCESS_TOKEN n'est pas émis pour la cible (--url) : il n'est pas envoyé"
+            f"{origine} n'est pas émis pour la cible (--url) : il n'est pas envoyé"
         )
 
     if vise_le_pont(destination):
@@ -125,7 +125,7 @@ def _controler_jeton_fourni(valeur: str, destination: str) -> None:
             or sujet.endswith("@clients")
         ):
             raise JetonIndisponible(
-                "MCP_ACCESS_TOKEN n'est pas le jeton d'un compte utilisateur, "
+                f"{origine} n'est pas le jeton d'un compte utilisateur, "
                 "le seul qui ait des clés PISTE sur le pont"
             )
 
@@ -140,7 +140,7 @@ def obtenir(destination: str = AUDIENCE_DEFAUT, *, timeout_s: int = 30) -> Jeton
     direct = os.environ.get("MCP_ACCESS_TOKEN")
     if direct:
         _refuser_jeton_etranger(direct)
-        _controler_jeton_fourni(direct, destination)
+        _controler_jeton(direct, destination, "MCP_ACCESS_TOKEN")
         # Durée inconnue : on la suppose courte pour forcer un renouvellement
         # par échange si l'exécution se prolonge.
         return Jeton(direct, time.time() + 3600)
@@ -194,6 +194,7 @@ def obtenir(destination: str = AUDIENCE_DEFAUT, *, timeout_s: int = 30) -> Jeton
     valeur = charge.get("access_token")
     if not isinstance(valeur, str) or not valeur:
         raise JetonIndisponible("réponse sans access_token")
+    _controler_jeton(valeur, destination, "le jeton rendu par l'émetteur")
 
     duree = charge.get("expires_in")
     duree = duree if isinstance(duree, (int, float)) and duree > 0 else 3600

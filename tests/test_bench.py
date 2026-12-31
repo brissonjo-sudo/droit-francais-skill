@@ -55,6 +55,12 @@ def _faux_jwt(**revendications) -> str:
     return f"eyJhbGciOiJSUzI1NiJ9.{charge.rstrip('=')}.signature-fictive"
 
 
+def _reponse_emetteur(jeton: str) -> mock.MagicMock:
+    reponse = mock.MagicMock()
+    reponse.__enter__.return_value.read.return_value = json.dumps({"access_token": jeton}).encode()
+    return reponse
+
+
 def _trace_avec(appels: list[Appel], texte: str, **kwargs) -> Trace:
     return Trace(appels=appels, texte_final=texte, **kwargs)
 
@@ -830,16 +836,23 @@ class ChargementDesIdentifiants(unittest.TestCase):
     def test_l_echange_demande_l_audience_de_la_cible(self):
         from bench.jeton import obtenir
 
-        reponse = mock.MagicMock()
-        reponse.__enter__.return_value.read.return_value = b'{"access_token": "jeton-fictif"}'
+        cible = "https://instance.example/mcp"
+        jeton = _faux_jwt(aud=cible, sub="abc@clients", gty="client-credentials")
         with mock.patch.dict("os.environ", _IDENTIFIANTS_FICTIFS, clear=True), mock.patch(
-            "urllib.request.urlopen", return_value=reponse
+            "urllib.request.urlopen", return_value=_reponse_emetteur(jeton)
         ) as appel:
-            obtenir("https://instance.example/mcp")
-        self.assertEqual(
-            json.loads(appel.call_args.args[0].data)["audience"],
-            "https://instance.example/mcp",
-        )
+            self.assertEqual(obtenir(cible).valeur, jeton)
+        self.assertEqual(json.loads(appel.call_args.args[0].data)["audience"], cible)
+
+    def test_un_jeton_echange_pour_une_autre_cible_est_refuse(self):
+        from bench.jeton import JetonIndisponible, obtenir
+
+        for jeton in (_faux_jwt(aud="https://a.example/mcp"), "jeton-opaque-fictif"):
+            with mock.patch.dict("os.environ", _IDENTIFIANTS_FICTIFS, clear=True), mock.patch(
+                "urllib.request.urlopen", return_value=_reponse_emetteur(jeton)
+            ), self.assertRaises(JetonIndisponible) as capture:
+                obtenir("https://b.example/mcp")
+            self.assertNotIn(jeton, str(capture.exception))
 
     def test_le_catalogue_de_la_cible_est_controle(self):
         from bench.controle_catalogue import CatalogueRefuse, verifier
