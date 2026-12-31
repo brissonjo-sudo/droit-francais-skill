@@ -39,12 +39,12 @@ from mcp_server.runtime import (  # noqa: E402
 )
 
 ISSUER = "https://exemple-idp.eu.auth0.com"
-RESOURCE = "https://droit-francais-skill.onrender.com/mcp"
+RESOURCE = "https://droit-francais-pont.onrender.com/mcp"
 
 BASE_ENV = {
     "MCP_ENV": "production",
     "MCP_AUTH_MODE": "oauth",
-    "MCP_PUBLIC_URL": "https://droit-francais-skill.onrender.com",
+    "MCP_PUBLIC_URL": "https://droit-francais-pont.onrender.com",
     "MCP_OAUTH_ISSUER": ISSUER,
 }
 
@@ -65,7 +65,7 @@ class AuthSettingsTests(unittest.TestCase):
         self.assertEqual(settings.oauth_required_scopes, ("legal:read",))
 
     def test_trailing_slash_never_produces_a_double_separator(self):
-        env = dict(BASE_ENV, MCP_PUBLIC_URL="https://droit-francais-skill.onrender.com/")
+        env = dict(BASE_ENV, MCP_PUBLIC_URL="https://droit-francais-pont.onrender.com/")
         self.assertEqual(RuntimeSettings.from_env(env).resource_url, RESOURCE)
 
     def test_scopes_accept_commas_and_spaces(self):
@@ -173,7 +173,7 @@ class IssuerCanonicalisationTests(unittest.TestCase):
         # La troncature reste indispensable là où l'URL sert de préfixe.
         env = dict(
             BASE_ENV,
-            MCP_PUBLIC_URL="https://droit-francais-skill.onrender.com/",
+            MCP_PUBLIC_URL="https://droit-francais-pont.onrender.com/",
             MCP_OAUTH_ISSUER=self.AVEC_BARRE,
         )
         self.assertEqual(RuntimeSettings.from_env(env).resource_url, RESOURCE)

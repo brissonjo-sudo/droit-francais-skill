@@ -26,7 +26,7 @@ de configuration en recette, sans modifier la racine distribuée avant preuve :
   "mcpServers": {
     "droit-francais": {
       "type": "http",
-      "url": "https://droit-francais-skill.onrender.com/mcp",
+      "url": "https://droit-francais-pont.onrender.com/mcp",
       "oauth": {
         "clientId": "IDENTIFIANT_PUBLIC_A_VALIDER",
         "callbackPort": 8765

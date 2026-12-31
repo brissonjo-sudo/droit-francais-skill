@@ -29,5 +29,11 @@ TOOL_NAMES: tuple[str, ...] = (
     "get_text",
 )
 
+#: Outils de gestion du compte, ajoutés par le seul service à clés personnelles
+#: (mode ``account``, ``mcp_server/compte.py``). Ils ne lisent aucune source.
+ACCOUNT_TOOL_NAMES: frozenset[str] = frozenset(
+    {"configurer_cles_piste", "oublier_cles_piste"}
+)
+
 #: Même contrat, sous la forme attendue par les comparaisons d'ensembles.
 EXPECTED_TOOLS: frozenset[str] = frozenset(TOOL_NAMES)

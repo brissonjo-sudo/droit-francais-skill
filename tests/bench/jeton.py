@@ -27,7 +27,9 @@ import urllib.request
 from dataclasses import dataclass
 
 EMETTEUR_DEFAUT = "https://dev-7soa32jfmxpejzhs.eu.auth0.com"
-AUDIENCE_DEFAUT = "https://droit-francais-skill.onrender.com/mcp"
+# Le pont range les clés PISTE par compte utilisateur : un jeton machine à
+# machine (échange ci-dessous) n'en a pas. Fournir ``MCP_ACCESS_TOKEN``.
+AUDIENCE_DEFAUT = "https://droit-francais-pont.onrender.com/mcp"
 
 # Marge sous l'expiration : au-delà, on renouvelle plutôt que risquer un 401
 # au milieu d'un cas déjà lancé.

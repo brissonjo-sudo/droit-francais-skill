@@ -79,8 +79,9 @@ references. Neither case measures the effect of this skill: see
 Every step, with the PISTE screens and the pitfalls to avoid, is detailed in
 the [step-by-step guide (in French)](docs/guide-pont.md).
 
-Each user consumes their own PISTE quota. The original service
-`droit-francais-skill.onrender.com` is reserved for the maintainer. Details
+Each user consumes their own PISTE quota. The original
+`droit-francais-skill` service, reserved for the maintainer, was removed on 31
+December 2026: only the bridge address works. Details
 and troubleshooting: [OAuth guide (in French)](docs/oauth.md).
 
 ### In Claude Code (the method)
@@ -186,7 +187,7 @@ Journal officiel are authoritative. See the [terms of use](docs/terms-of-use.md)
 |---|---|---|
 | Skill | 3.7.1, untagged candidate | Published standalone version: 3.7.0 (tag `skill-v3.7.0`) |
 | Public service (bridge) | Each user's own PISTE keys, open to any verified account since 27/11/2026 | Full flow verified on 26/11/2026 with the maintainer's account |
-| Original service | Twelve tools exposed to the Claude connector, maintainer's keys | Reserved for the maintainer |
+| Original service | Maintainer's keys | Removed on 31/12/2026 |
 | Claude Code and Codex plugins | Candidate 0.9.1, unpublished | Linked to the bridge, Claude Code sign-in to be verified ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)); ChatGPT OAuth in progress ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |
 
 ## Measuring quality

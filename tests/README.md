@@ -163,7 +163,7 @@ python tests/bench/resume.py bench/runs/x.jsonl --baseline bench/baselines/…
 | Variable | Fichier | Utilité |
 |---|---|---|
 | `AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET` | **`.env`** à la racine (modèle : `.env.example`) | bras C — échangés contre un jeton court au démarrage |
-| `MCP_ACCESS_TOKEN` | idem, **laisser vide** sauf jeton MCP déjà en main | court-circuite l'échange ci-dessus |
+| `MCP_ACCESS_TOKEN` | idem ; **nécessaire contre le pont** | jeton d'un compte utilisateur ayant enregistré ses clés PISTE ; court-circuite l'échange ci-dessus |
 | `CLAUDE_CODE_OAUTH_TOKEN` | idem, facultatif | quand le trousseau est expiré (voir ci-dessous) |
 | `LEGIFRANCE_*`, `JUDILIBRE_KEY_ID` | **`skill/scripts/.env`** (modèle voisin) | uniquement `--mcp-local` |
 
@@ -171,8 +171,9 @@ Les deux `.env` sont ignorés par Git (`.env`, `.env.*`, seuls les
 `.env.example` sont suivis) ; un test refuse tout `.env` qui deviendrait
 suivi. Une variable **déjà exportée** garde la priorité sur le fichier.
 
-En mode par défaut, les clés PISTE ne sont pas nécessaires en local — c'est le
-serveur de production qui les détient. Le jeton obtenu par échange Auth0 n'est
+En mode par défaut, les clés PISTE ne sont pas nécessaires en local : le pont
+utilise celles que le compte du jeton a enregistrées. L'échange Auth0 machine à
+machine n'a pas de compte et ne suffit donc pas. Le jeton obtenu par échange Auth0 n'est
 ni écrit sur disque, ni passé en ligne de commande.
 
 **Deux pièges constatés en pratique :**

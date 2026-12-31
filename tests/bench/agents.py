@@ -98,7 +98,7 @@ class Options:
     """Réglages d'exécution partagés par tous les cas d'un run."""
 
     modele: str = "sonnet"
-    url_mcp: str = "https://droit-francais-skill.onrender.com/mcp"
+    url_mcp: str = "https://droit-francais-pont.onrender.com/mcp"
     timeout_s: float = 300
     executable: str | None = None
     interpreteur_python: str | None = None

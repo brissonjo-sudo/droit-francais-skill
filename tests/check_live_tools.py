@@ -14,7 +14,11 @@ ligne de commande, qui serait visible dans l'historique du shell et dans la
 liste des processus.
 
     export MCP_ACCESS_TOKEN="…"
-    python tests/check_live_tools.py https://droit-francais-skill.onrender.com/mcp
+    python tests/check_live_tools.py https://droit-francais-pont.onrender.com/mcp
+
+Le service public est le pont : chaque compte y enregistre ses propres clés
+PISTE. Le jeton doit être celui d'un compte utilisateur qui les a enregistrées ;
+un jeton machine à machine n'en a pas.
 
 Attention : cette sonde consomme le quota PISTE du titulaire des clés, comme
 n'importe quel appel réel.
@@ -38,7 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from mcp_server.catalog import EXPECTED_TOOLS  # noqa: E402
+from mcp_server.catalog import ACCOUNT_TOOL_NAMES, EXPECTED_TOOLS  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -59,6 +63,15 @@ CODE_TEMOIN = "Code général des collectivités territoriales"
 
 class SondeError(RuntimeError):
     """Défaut constaté, formulé sans recopier de valeur sensible."""
+
+
+def _outils_juridiques(outils):
+    """Écarte les outils de compte du pont, que la sonde n'appelle pas.
+
+    ``oublier_cles_piste`` détruit des données : il n'est pas en lecture seule
+    et la sonde ne doit jamais l'appeler. Tout autre outil reste contrôlé.
+    """
+    return [outil for outil in outils if outil.name not in ACCOUNT_TOOL_NAMES]
 
 
 def _attribut(objet, *noms):
@@ -195,13 +208,14 @@ async def sonder(url: str, token: str) -> None:
 
                 # ---- 1. Découverte des outils -----------------------------
                 listes = await session.list_tools()
-                noms = {outil.name for outil in listes.tools}
+                juridiques = _outils_juridiques(listes.tools)
+                noms = {outil.name for outil in juridiques}
                 if noms != set(EXPECTED_TOOLS):
                     raise SondeError(
                         f"outils inattendus : {sorted(noms)} "
                         f"(attendus : {sorted(EXPECTED_TOOLS)})"
                     )
-                for outil in listes.tools:
+                for outil in juridiques:
                     annotations = outil.annotations
                     lecture = _attribut(annotations, "readOnlyHint", "read_only_hint")
                     ouvert = _attribut(annotations, "openWorldHint", "open_world_hint")
@@ -444,7 +458,7 @@ def main() -> int:
     parser.add_argument(
         "url",
         nargs="?",
-        default="https://droit-francais-skill.onrender.com/mcp",
+        default="https://droit-francais-pont.onrender.com/mcp",
         help="URL complète du endpoint MCP.",
     )
     args = parser.parse_args()

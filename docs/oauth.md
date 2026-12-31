@@ -2,6 +2,10 @@
 
 État vérifié le 30 août 2026, révisé le 16 septembre 2026.
 
+> **31 décembre 2026 : l'ancien service `droit-francais-skill` est supprimé.**
+> Les adresses ci-dessous sont celles du pont. Les constats datés d'avant cette
+> date portent sur l'ancien service et ne valent pas preuve pour le pont.
+
 ## Pourquoi une authentification
 
 Les clés PISTE (Légifrance, Judilibre) sont conservées côté serveur et ne sont
@@ -63,7 +67,7 @@ cohérent avec un outil destiné à des collectivités françaises.
 | Champ | Valeur |
 |---|---|
 | Name | `Droit français MCP` |
-| Identifier | `https://droit-francais-skill.onrender.com/mcp` |
+| Identifier | `https://droit-francais-pont.onrender.com/mcp` |
 | Signing Algorithm | `RS256` |
 | Allow Offline Access | activé (jetons de rafraîchissement) |
 
@@ -304,12 +308,12 @@ Variables à définir sur l'hébergeur :
 
 ```bash
 MCP_AUTH_MODE=oauth
-MCP_PUBLIC_URL=https://droit-francais-skill.onrender.com
+MCP_PUBLIC_URL=https://droit-francais-pont.onrender.com
 # Recopier à l'identique le champ « issuer » du document de découverte,
 # barre oblique finale comprise si l'émetteur en écrit une (cas d'Auth0).
 MCP_OAUTH_ISSUER=https://<votre-emetteur>/
 # Facultatif — valeurs déduites si absentes :
-# MCP_OAUTH_AUDIENCE=https://droit-francais-skill.onrender.com/mcp
+# MCP_OAUTH_AUDIENCE=https://droit-francais-pont.onrender.com/mcp
 # MCP_OAUTH_JWKS_URL=https://<votre-emetteur>/.well-known/jwks.json
 # MCP_OAUTH_REQUIRED_SCOPES=legal:read
 MCP_USER_CALLS_PER_MINUTE=20
@@ -415,10 +419,10 @@ journaux Render.
 
 ```bash
 # 1. Métadonnées de ressource protégée
-curl -s https://droit-francais-skill.onrender.com/.well-known/oauth-protected-resource/mcp
+curl -s https://droit-francais-pont.onrender.com/.well-known/oauth-protected-resource/mcp
 
 # 2. Refus attendu sans jeton : 401 + en-tête WWW-Authenticate
-curl -si -X POST https://droit-francais-skill.onrender.com/mcp \
+curl -si -X POST https://droit-francais-pont.onrender.com/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -n 8
@@ -432,8 +436,8 @@ caractère. C'est le contrôle qui conditionne l'acceptation du connecteur :
 
 ```bash
 curl -s https://<votre-emetteur>/.well-known/openid-configuration | grep -o '"issuer":"[^"]*"'
-curl -s https://droit-francais-skill.onrender.com/.well-known/oauth-protected-resource | grep -o '"authorization_servers":\["[^"]*"'
-curl -s https://droit-francais-skill.onrender.com/.well-known/oauth-protected-resource/mcp | grep -o '"authorization_servers":\["[^"]*"'
+curl -s https://droit-francais-pont.onrender.com/.well-known/oauth-protected-resource | grep -o '"authorization_servers":\["[^"]*"'
+curl -s https://droit-francais-pont.onrender.com/.well-known/oauth-protected-resource/mcp | grep -o '"authorization_servers":\["[^"]*"'
 ```
 
 La route suffixée par `/mcp` est celle vers laquelle pointe le
@@ -444,7 +448,7 @@ Ces trois contrôles sont automatisés — l'émetteur attendu est alors lu dans
 document de découverte, et le refus anonyme est vérifié dans la foulée :
 
 ```bash
-python tests/check_oauth_metadata.py https://droit-francais-skill.onrender.com --discover
+python tests/check_oauth_metadata.py https://droit-francais-pont.onrender.com --discover
 ```
 
 La réponse attendue en 2 comporte

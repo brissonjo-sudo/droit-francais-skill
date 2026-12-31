@@ -38,9 +38,9 @@ Voie vérifiée de bout en bout le 26/11/2026 avec le compte du mainteneur, sur
 le web et sur smartphone. Le
 serveur d'autorisation n'accepte pas l'enregistrement automatique de nouveaux
 clients : la connexion passe par un client prédéfini. Le service public est le
-pont, ouvert depuis le 27/11/2026 à tout compte dont l'e-mail est vérifié ; le
-service historique `droit-francais-skill.onrender.com` est réservé au
-mainteneur.
+pont, ouvert depuis le 27/11/2026 à tout compte dont l'e-mail est vérifié ; l'ancien
+service `droit-francais-skill`, réservé au mainteneur, est supprimé depuis le
+31 décembre 2026.
 
 1. Ajouter un connecteur personnalisé à l'adresse
    `https://droit-francais-pont.onrender.com/mcp`.
@@ -67,8 +67,8 @@ Voir le [guide OAuth](oauth.md) § 4 pour le détail et le dépannage.
 > accepte cette adresse de retour (contrôle du 01/12/2026, sans connexion). La
 > connexion complète depuis une installation neuve n'est pas encore prouvée
 > ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)).
-> Une installation 0.9.0 ou plus ancienne vise encore le service historique :
-> la mettre à jour.
+> Une installation 0.9.0 ou plus ancienne vise encore l'ancien service,
+> supprimé : la mettre à jour.
 
 Installation depuis la marketplace du dépôt :
 

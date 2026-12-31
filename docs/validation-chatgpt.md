@@ -20,54 +20,25 @@ parce qu'elles n'ont pas la même force :
 
 Une case vide signifie « pas encore constaté », jamais « supposé bon ».
 
-## Raccourci : valider les outils sans navigateur
+## Sonder les outils sans navigateur
 
-Les sections 3 à 6 ci-dessous n'ont pas besoin de ChatGPT. Elles ont besoin
-d'un **jeton d'accès valide**, que l'on peut obtenir en une commande via le
-flux *client credentials*, sans écran de connexion.
-
-### 1. Créer une application machine à machine dans Auth0
-
-*Applications → Create Application → Machine to Machine*, autorisée sur l'API
-dont l'identifiant est `https://droit-francais-skill.onrender.com/mcp`. Cocher
-la portée `legal:read` si le contrôle de portée est réactivé.
-
-### 2. Demander un jeton
-
-Remplacer les deux valeurs entre chevrons. **Ne jamais coller le résultat dans
-un fichier du dépôt, ni dans une conversation.**
-
-```bash
-export MCP_ACCESS_TOKEN=$(curl -s --request POST   --url https://dev-7soa32jfmxpejzhs.eu.auth0.com/oauth/token   --header 'content-type: application/json'   --data '{"client_id":"<ID>","client_secret":"<SECRET>","audience":"https://droit-francais-skill.onrender.com/mcp","grant_type":"client_credentials"}'   | python -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
-```
-
-### 3. Lancer la sonde
+L'ancien service acceptait un jeton machine à machine. Il est supprimé depuis le
+31 décembre 2026, et ce raccourci ne vaut pas pour le pont : les clés PISTE y
+sont rangées par compte utilisateur, et une application machine à machine n'en a
+pas. La sonde demande donc dans `MCP_ACCESS_TOKEN` le jeton d'un compte qui a
+enregistré ses clés.
 
 ```bash
 python tests/check_live_tools.py
 ```
 
-Elle vérifie la découverte et les annotations, puis appelle réellement chacun
-des six outils. Elle mesure les premiers appels Légifrance et Judilibre,
-contrôle les lectures avec texte, identifiant et provenance officielle, la datation, le parcours
-`search → fetch` et l'absence non inventée. Si les valeurs des clés fournisseur
-existent localement, elle vérifie qu'elles ne sont pas renvoyées ; sinon elle
-signale honnêtement que cette comparaison n'a pas pu être faite. Le jeton est
-lu dans l'environnement, jamais affiché ni écrit.
-
-Cette sonde consomme le quota PISTE du titulaire, comme n'importe quel appel
-réel.
-
-Le **Client ID** et le **Client Secret** de cette application sont aussi ce que
-le workflow manuel *Sonde fonctionnelle* attend en secrets de dépôt
-(`AUTH0_CLIENT_ID`, `AUTH0_CLIENT_SECRET`) : il refait cet échange lui-même, au
-lieu de stocker un jeton qui expirerait. Voir
-[exploitation.md](exploitation.md) § « Sonde fonctionnelle ».
-
-> **Ce raccourci ne remplace pas les sections 1 et 2.** Un jeton machine à
-> machine prouve que le serveur répond correctement à un porteur authentifié ;
-> il ne prouve pas qu'un utilisateur parvient à créer le connecteur et à
-> s'autoriser depuis ChatGPT, qui est le critère de fin réel.
+Elle vérifie la découverte et les annotations, puis appelle réellement chaque
+outil de lecture ; elle n'appelle pas les deux outils de compte. Elle contrôle
+les lectures avec texte, identifiant et provenance officielle, la datation, le
+parcours `search → fetch` et l'absence non inventée. Le jeton est lu dans
+l'environnement, jamais affiché ni écrit. **Ne jamais le coller dans un fichier
+du dépôt, ni dans une conversation.** Cette sonde consomme le quota PISTE du
+compte.
 
 ---
 
@@ -76,14 +47,14 @@ lieu de stocker un jeton qui expirerait. Voir
 À faire avant d'ouvrir ChatGPT. Ces trois commandes ne demandent aucun secret.
 
 ```bash
-curl -s https://droit-francais-skill.onrender.com/health
+curl -s https://droit-francais-pont.onrender.com/health
 ```
 
 Attendu : `{"status":"ok","version":"…","auth":"oauth"}`. Si `auth` vaut
 `disabled`, s'arrêter — la suite n'a pas de sens.
 
 ```bash
-python tests/check_oauth_metadata.py https://droit-francais-skill.onrender.com --discover
+python tests/check_oauth_metadata.py https://droit-francais-pont.onrender.com --discover
 ```
 
 Attendu : trois lignes vertes. Cette sonde compare l'émetteur publié à celui du
@@ -100,7 +71,7 @@ anonyme. Un échec ici bloque tout : ChatGPT applique la même comparaison.
 | # | Étape | Attendu | Constaté |
 |---|---|---|---|
 | 1.1 | `chatgpt.com` → **Settings → Security and login** → activer **Developer mode**, puis bouton **+** | Le formulaire de création s'ouvre | |
-| 1.2 | Sur `chatgpt.com/plugins`, bouton **+** : nom, description, puis sous **Connection** l'URL `https://droit-francais-skill.onrender.com/mcp`. Aucun champ d'authentification à remplir — elle est découverte | La connexion se crée sans réglage d'authentification | |
+| 1.2 | Sur `chatgpt.com/plugins`, bouton **+** : nom, description, puis sous **Connection** l'URL `https://droit-francais-pont.onrender.com/mcp`. Aucun champ d'authentification à remplir — elle est découverte | La connexion se crée sans réglage d'authentification | |
 | 1.3 | Valider | Les six outils apparaissent ; aucune erreur de métadonnée ni de PKCE | **[M] 4/9/2026** — six outils découverts, connecteur `Droit français` (`asdk_app_6a9a056c3c0481918d793e372374ca36`) |
 
 > Si ChatGPT réclame `code_challenge_methods_supported` avec `S256`, le

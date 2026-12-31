@@ -5,6 +5,10 @@ name: Sonde fonctionnelle
 # explicite — dont applicable_at_as_of_date à la lecture d'un article.
 # Lecture : docs/exploitation.md, § « Sonde fonctionnelle ».
 #
+# La cible par défaut est le pont, qui range les clés PISTE par compte
+# utilisateur : le jeton machine à machine demandé ci-dessous n'en a pas. En
+# l'état, ce workflow ne valide donc pas le pont (docs/exploitation.md).
+#
 # Déclenchement manuel uniquement, et c'est délibéré. Contrairement à
 # « Surveillance », cette sonde consomme le quota PISTE du titulaire des clés à
 # chaque exécution : la planifier reviendrait à dépenser un quota partagé sans
@@ -33,7 +37,7 @@ on:
       url:
         description: "URL complète du endpoint MCP à sonder (sert aussi d'audience du jeton)"
         required: false
-        default: "https://droit-francais-skill.onrender.com/mcp"
+        default: "https://droit-francais-pont.onrender.com/mcp"
       issuer:
         description: "Émetteur OAuth qui délivre le jeton"
         required: false

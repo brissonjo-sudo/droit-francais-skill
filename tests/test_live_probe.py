@@ -38,6 +38,19 @@ def resultat(*, charge=None, erreur=False, texte=""):
 
 
 class CouvertureSondeProductionTests(unittest.TestCase):
+    def test_seuls_les_outils_de_compte_sont_ecartes(self) -> None:
+        noms = [
+            "search",
+            "configurer_cles_piste",
+            "oublier_cles_piste",
+            "outil_inconnu",
+        ]
+        outils = [SimpleNamespace(name=nom) for nom in noms]
+
+        gardes = [outil.name for outil in sonde._outils_juridiques(outils)]
+
+        self.assertEqual(gardes, ["search", "outil_inconnu"])
+
     def test_chaque_outil_est_reellement_appele(self) -> None:
         arbre = ast.parse(SONDE.read_text(encoding="utf-8"))
         appeles = {

@@ -23,7 +23,7 @@ que par un fichier importé permet de **suivre les mises à jour**.
 recherche juridique, qui serait chargée en double.
 
 **Attention à la version de Droit français** : jusqu'à la **0.9.0** incluse, ce
-plugin vise un ancien service réservé au mainteneur (piège 8,
+plugin vise un ancien service, supprimé depuis le 31/12/2026 (piège 8,
 [suivi #88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)).
 Dans Claude Code, `claude plugin list` affiche la version installée.
 
@@ -181,7 +181,7 @@ confidentiel. Il n'y a **rien à créer sur Auth0** : le client existe déjà.
 | 5 | Vouloir remplir ou modifier « JavaScript Origins » ou « URL de rappel » | Perte de temps : ces réglages ne servent pas ici | Ne rien modifier : `*` et une case vide sont les valeurs normales |
 | 6 | Donner à l'application un **nom déjà pris** | « Sauvegarder l'application » semble ne pas répondre | Choisir un nom unique, sans espace ni accent (étape 2) |
 | 7 | **Inverser les deux Client ID** (connecteur et PISTE) | La connexion ou l'enregistrement des clés échoue | Suivre le tableau ci-dessus |
-| 8 | Connecter le plugin **Droit français** en version **0.9.0 ou plus ancienne** | Il vise l'ancien service, réservé au mainteneur | Dans Claude Code, attendre ou installer la **0.9.1**. Sur claude.ai, quelle que soit la version, ajouter le connecteur de l'étape 5 |
+| 8 | Connecter le plugin **Droit français** en version **0.9.0 ou plus ancienne** | Il vise l'ancien service, supprimé | Dans Claude Code, attendre ou installer la **0.9.1**. Sur claude.ai, quelle que soit la version, ajouter le connecteur de l'étape 5 |
 
 ## Partie A — Votre application PISTE (piste.gouv.fr)
 

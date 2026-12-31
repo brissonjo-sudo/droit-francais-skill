@@ -2,15 +2,21 @@
 
 État vérifié le 30 août 2026, révisé le 16 septembre 2026.
 
+> **31 décembre 2026 : l'ancien service est supprimé ; ce dossier vise le pont,
+> où ChatGPT n'est pas encore configuré.** Il y faut un client OAuth prédéfini
+> ou CIMD ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)),
+> et chaque compte, relecteur compris, doit enregistrer ses propres clés PISTE.
+> Les constats datés ci-dessous portent sur l'ancien service.
+
 ## Endpoint de production
 
-- Serveur MCP universel : `https://droit-francais-skill.onrender.com/mcp`
-- Sonde publique : `https://droit-francais-skill.onrender.com/health`
+- Serveur MCP universel : `https://droit-francais-pont.onrender.com/mcp`
+- Sonde publique : `https://droit-francais-pont.onrender.com/health`
 - Transport : MCP Streamable HTTP sur HTTPS
 - Authentification utilisateur : **OAuth 2.1**, serveur d'autorisation externe ;
-  les clés PISTE restent côté serveur et ne sont jamais exposées au client
+  chaque compte enregistre ses clés PISTE, chiffrées, jamais renvoyées au client
 - Métadonnées de ressource protégée :
-  `https://droit-francais-skill.onrender.com/.well-known/oauth-protected-resource/mcp`
+  `https://droit-francais-pont.onrender.com/.well-known/oauth-protected-resource/mcp`
 - Outils : six opérations strictement en lecture seule
 
 ## Tester dans ChatGPT
@@ -41,7 +47,7 @@ connectors*.
    |---|---|
    | Nom | `Droit français` |
    | Description | `Recherche juridique française sourcée — Légifrance et Judilibre` |
-   | **Connection** | `https://droit-francais-skill.onrender.com/mcp` (chemin `/mcp` compris) |
+   | **Connection** | `https://droit-francais-pont.onrender.com/mcp` (chemin `/mcp` compris) |
 
    L'option `Tunnel` de la section *Connection* concerne les serveurs privés ;
    celui-ci est public.
@@ -108,7 +114,7 @@ Type de soumission : **With MCP**, URL **Universal**.
 | Support | `https://github.com/brissonjo-sudo/droit-francais-skill/issues` |
 | Confidentialité | `https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/privacy-policy.md` |
 | Conditions | `https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/terms-of-use.md` |
-| MCP | `https://droit-francais-skill.onrender.com/mcp` |
+| MCP | `https://droit-francais-pont.onrender.com/mcp` |
 
 La table ci-dessus ne couvrait que sept champs. Le formulaire en demande
 davantage ; les voici tous, relevés dans la documentation OpenAI le 31 août
