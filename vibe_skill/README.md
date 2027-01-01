@@ -94,7 +94,7 @@ figurer dans les *Allowed Callback URLs* du client (voir
 [oauth.md](https://github.com/brissonjo-sudo/droit-francais-skill/blob/main/docs/oauth.md)).
 Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
 
-### Ce qui est vérifié au 30/12/2026
+### Ce qui est vérifié au 01/01/2027
 
 - Desktop, essai rapporté par l'utilisateur : skill 3.7.1-vibe.2 chargé, puis
   `search_articles` et `get_article` appelés avec le connecteur du compte, sur
@@ -103,7 +103,14 @@ Le `client_id` est public ; ne jamais écrire de secret dans ce fichier.
   `get_article` : identique. Empreinte de la copie installée non relevée.
 - Terminal 3.2.9 : connexion OAuth réussie ; appel des outils par le modèle non
   essayé.
-- À vérifier : repli web sans connecteur, Vibe sur le web, autres systèmes.
+- Repli web, terminal 3.2.9 sous Windows, le 01/01/2027, outils limités au
+  skill, à la lecture et au web : **échec**. `web_fetch` a reçu une erreur 403 de
+  Légifrance sur trois adresses, et l'agent a quand même cité l'article entre
+  guillemets d'après des résumés de recherche, avec une confiance « modérée à
+  élevée », puis ajouté de mémoire un rapprochement avec l'ancien article 1382.
+  Il a signalé n'avoir pas lu la page officielle. La consigne sur la page
+  illisible a été durcie après cet essai ; elle n'a pas été rejouée.
+- À vérifier : rejouer le repli web, Vibe sur le web, autres systèmes.
 
 Une autre session, ouverte avant l'ajout du connecteur, ne voyait pas les
 outils : l'agent a alors repris par script la connexion enregistrée par le

@@ -60,7 +60,8 @@ Ne pas exécuter scripts/legifrance.py, copie documentaire.
 Historique sans connecteur : repli officiel, étape 3.
 Relever `version_start_date`, `version_end_date`, `as_of` et `applicable_at_as_of_date`.
 `verified: true` atteste seulement la réponse officielle, pas l'applicabilité.
-Échec de lecture : abstention ciblée, sans demander de clé.
+Page illisible (403, vide) : abstention sur le texte, lien à ouvrir, sans demander de clé ;
+ni guillemets ni mémoire. Des résumés concordants ne valent pas lecture.
 Connecteur absent, refusé ou en échec : ni script ni appel direct au serveur.
 Jetons et identifiants : ni lus ni réutilisés.
 
@@ -345,11 +346,11 @@ métadonnées ne remplacent ni applicabilité ni raisonnement ; voies : étape 2
 
 ## 10. Maintenance et versioning
 
-Version sémantique et deux dates de métadonnées distinctes : revue et vérification.
-Veille annuelle selon domaines du profil ; revue de la déclinaison par son mainteneur.
+Version sémantique ; dates de revue et de vérification distinctes.
+Veille annuelle selon le profil ; revue par le mainteneur.
 Historique complet : [CHANGELOG](CHANGELOG.md).
 
 Source de vérité pour la maintenance : [noyau 3.7.1](../skill/SKILL.md),
 [sources](../skill/references/sources-autorisees.md) et
-[modules](../skill/references/modules.md). Ces liens concernent le dépôt ;
-le paquet installé utilise ses références locales et ne requiert pas de dossier voisin.
+[modules](../skill/references/modules.md). Liens propres au dépôt ;
+installation : références locales.

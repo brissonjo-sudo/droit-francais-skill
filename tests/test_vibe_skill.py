@@ -46,6 +46,12 @@ class VibeSkillTests(unittest.TestCase):
                       "direct au serveur.", self.skill)
         self.assertIn("Jetons et identifiants : ni lus ni réutilisés.", self.skill)
 
+    def test_page_illisible_impose_l_abstention(self):
+        for regle in ("Page illisible (403, vide) : abstention sur le texte",
+                      "ni guillemets ni mémoire",
+                      "Des résumés concordants ne valent pas lecture"):
+            self.assertIn(regle, self.skill)
+
     def test_reglage_du_connecteur_est_coherent_avec_le_plugin(self):
         readme = (VIBE / "README.md").read_text(encoding="utf-8")
         bloc = re.search(r"(?s)```toml\n(.*?)```", readme)[1]
