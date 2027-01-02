@@ -10,9 +10,8 @@ résultat. Aucun secret ne doit atterrir ici ni dans une issue publique.
 Les critères mesurables, contre-contrôles et états consolidés sont suivis dans
 [`finalisation-checklist.md`](finalisation-checklist.md).
 
-Ordre conseillé pour les pièces restantes : le ping externe (§ 11) est **en
-service depuis le 3 septembre 2026**, la période d'observation court donc déjà
-et s'achève le 10 septembre. Commencer désormais par l'identité OpenAI (délai
+Ordre conseillé pour les pièces restantes : le ping externe (§ 11) est **arrêté
+et ne doit pas être relancé**. Commencer par l'identité OpenAI (délai
 le plus long), puis le compte de démonstration Auth0, les sondes et la vidéo.
 Le contrôle Auth0 #27 est terminé.
 
@@ -266,6 +265,11 @@ commit fusionné. `python tests/check_plugin.py` et
 sources. Convention des tags : [`architecture-plugin.md`](architecture-plugin.md).
 
 ## 11. Ping externe de maintien hors veille
+
+> **Ne plus relancer ce ping (28 décembre 2026).** Une instance maintenue
+> éveillée consomme presque tout le quota gratuit de 750 heures, partagé entre
+> les services : il a été épuisé le 22 décembre 2026. La suite de cette section
+> est conservée comme historique.
 
 **◐ En service depuis le 3 septembre 2026, établi par la mesure ; deux
 vérifications restent dues.** La mise en service n'avait pas été consignée ;
