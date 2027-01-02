@@ -243,6 +243,9 @@ instance sans mise en veille avant la revue.
 
 ## Sources
 
+Choix du client OAuth et recette sur le pont :
+[`recette-chatgpt-pont.md`](recette-chatgpt-pont.md).
+
 * [Developer mode — documentation OpenAI](https://developers.openai.com/api/docs/guides/developer-mode)
 * [Developer mode and MCP apps in ChatGPT — centre d'aide OpenAI](https://help.openai.com/en/articles/12584461-developer-mode-and-mcp-apps-in-chatgpt)
 * [Connect and test your plugin — documentation OpenAI](https://developers.openai.com/plugins/deploy/connect-chatgpt)
