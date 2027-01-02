@@ -1,0 +1,57 @@
+[
+ {
+  "fichier": "gabarits-requetes.md",
+  "noyau": "> **Voie privilégiée (Palier 3, v2.3.0) — API PISTE.** Quand des\n> identifiants PISTE sont configurés, préférer\n> [`scripts/legifrance.py`](../scripts/legifrance.py) aux requêtes\n> `web_fetch` ci-dessous : la récupération y est déterministe et les\n> métadonnées (identifiant `LEGIARTI`, date de version en vigueur,\n> statut abrogé/modifié) sont officielles — ce qui satisfait P1 et la\n> **règle de provenance**. Exemples :\n> ```\n> python scripts/legifrance.py article LEGIARTI000006419288\n> python scripts/legifrance.py article --date 2024-01-01 LEGIARTI000006419288\n> python scripts/legifrance.py search \"2212-2\" --code CGCT\n> python scripts/legifrance.py ceta \"440258\"             # CE — fond CETAT\n> python scripts/legifrance.py constit \"2021-940 QPC\"    # CC — fond CONSTIT\n> python scripts/legifrance.py juri \"sans consentement\" --jurisdiction cc\n> python scripts/legifrance.py decision <identifiant>    # texte intégral\n> python scripts/legifrance.py taxonomy chamber --jurisdiction cc\n> ```\n> **Deux routes distinctes, à ne pas confondre.** `juri` / `decision` /\n> `taxonomy` interrogent **Judilibre** (Cour de cassation, cours d'appel,\n> tribunaux) : recherche **plein texte** — et non par numéro — avec\n> récupération du **texte intégral** par `decision`. `ceta` / `constit`\n> interrogent les fonds **Légifrance** `CETAT` / `CONSTIT` : recherche\n> *best-effort* **par numéro**, renvoyant l'**identifiant officiel**\n> (`CETATEXT` / `CONSTEXT`) à confirmer avant citation.\n> **Judilibre ne couvre ni le Conseil d'État ni le Conseil\n> constitutionnel** : pour ces deux juridictions, `ceta` / `constit` sont\n> la seule voie outillée.\n",
+  "vibe": "> **Voie privilégiée — connecteur MCP Légifrance/Judilibre**, s'il est\n> exposé : les métadonnées (identifiant `LEGIARTI`, dates de version, statut)\n> y sont officielles, ce qui satisfait P1 et la **règle de provenance**.\n> Judilibre ne couvre ni le Conseil d'État ni le Conseil constitutionnel :\n> chercher leurs décisions avec `search_admin_case_law` et\n> `search_constitutional_decisions`.\n> Aucun script n'est exécutable dans cette déclinaison.\n"
+ },
+ {
+  "fichier": "gabarits-requetes.md",
+  "noyau": "> repli** lorsque l'API n'est pas accessible — ordre normé à l'**étape 2**",
+  "vibe": "> repli** lorsque le connecteur est absent ou en échec — ordre normé à l'**étape 2**"
+ },
+ {
+  "fichier": "gabarits-requetes.md",
+  "noyau": "Avec le connecteur MCP, dans cet ordre (le script `scripts/legifrance.py`\nsuit la même séquence : `search`, puis `article`) :\n",
+  "vibe": "Avec le connecteur MCP, dans cet ordre :\n"
+ },
+ {
+  "fichier": "procedure-detaillee.md",
+  "noyau": "   le connecteur MCP Légifrance/Judilibre s'il est exposé. Sinon utiliser\n   [`scripts/legifrance.py`](../scripts/legifrance.py) : `article` / `search`\n   (textes), `ceta` / `constit` (Conseil d'État, Conseil constitutionnel),\n   `juri` puis `decision` (jurisprudence judiciaire). Un résultat de recherche\n   identifie une ressource ; la lecture de cette ressource confirme son contenu.\n",
+  "vibe": "   le connecteur MCP Légifrance/Judilibre s'il est exposé. Un résultat de\n   recherche identifie une ressource ; la lecture de cette ressource confirme\n   son contenu. Aucun script n'est exécutable dans cette déclinaison.\n"
+ },
+ {
+  "fichier": "procedure-detaillee.md",
+  "noyau": "2. **Voie de repli web** — outil indisponible ou identifiants PISTE absents :",
+  "vibe": "2. **Voie de repli web** — connecteur absent ou en échec :"
+ },
+ {
+  "fichier": "procedure-detaillee.md",
+  "noyau": "3. **Abstention** — les voies disponibles échouent (notamment sorties **3**,\n   **4** ou **5** du script et source inaccessible côté web) : aucune\n",
+  "vibe": "3. **Abstention** — les voies disponibles échouent (connecteur absent ou en\n   échec, et source inaccessible côté web) : aucune\n"
+ },
+ {
+  "fichier": "sources-autorisees.md",
+  "noyau": "connecteur MCP officiel disponible, sinon `scripts/legifrance.py`,\n",
+  "vibe": "connecteur MCP officiel disponible,\n"
+ },
+ {
+  "fichier": "sources-autorisees.md",
+  "noyau": "- **Palier 3 (API PISTE) — outillé depuis la v2.3.0.** L'étape 2\n  (récupération) peut être automatisée et fiabilisée par les\n  métadonnées officielles via [`scripts/legifrance.py`](../scripts/legifrance.py)\n  (API Légifrance **et** Judilibre, toutes deux via PISTE). C'est le moyen\n",
+  "vibe": "- **Connecteur MCP Légifrance/Judilibre.** L'étape 2\n  (récupération) est fiabilisée par les métadonnées officielles\n  du connecteur, s'il est exposé. C'est le moyen\n"
+ },
+ {
+  "fichier": "checklist-vigueur.md",
+  "noyau": "chercher l'article via `scripts/legifrance.py` (API\nPISTE) ou ",
+  "vibe": "chercher l'article via le connecteur\nMCP ou "
+ },
+ {
+  "fichier": "format-citation.md",
+  "noyau": "(`scripts/legifrance.py` ou source officielle) — règle de provenance.",
+  "vibe": "(connecteur MCP ou source officielle) — règle de provenance."
+ },
+ {
+  "fichier": "format-citation.md",
+  "noyau": "session** (`scripts/legifrance.py`",
+  "vibe": "session** (connecteur MCP"
+ }
+]

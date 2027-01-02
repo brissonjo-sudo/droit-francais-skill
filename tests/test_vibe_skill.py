@@ -1,6 +1,8 @@
 """Garde-fous de contenu pour la déclinaison Vibe du skill juridique."""
+import json
 from pathlib import Path
 import re
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,9 +26,41 @@ class VibeSkillTests(unittest.TestCase):
             for path in VIBE.rglob("*.md")
         }
 
-    def test_version_is_3_6_0_vibe(self):
-        self.assertIn("version: 3.7.1-vibe", self.skill)
-        self.assertIn("# Skill : recherche-juridique (v3.7.1-vibe)", self.skill)
+    def test_version_vibe(self):
+        self.assertIn("version: 3.7.1-vibe.2\n", self.skill)
+        self.assertIn("# Skill : recherche-juridique (v3.7.1-vibe.2)", self.skill)
+
+    def test_connecteur_passe_avant_le_web(self):
+        etape = re.search(r"(?ms)^### Étape 2 — .*?(?=^###)", self.skill)[0]
+        self.assertLess(etape.index("connecteur MCP officiel"), etape.index("`web_search`"))
+        self.assertIn("si les voies échouent, abstention", etape)
+        self.assertNotIn("ne sont pas exécutables dans cette déclinaison", self.skill)
+
+    def test_document_fourni_ne_vaut_pas_preuve(self):
+        noyau = (ROOT / "skill/SKILL.md").read_text(encoding="utf-8")
+        regle = re.search(r"(?m)^Document fourni .*$", noyau)[0]
+        self.assertIn(regle, self.skill)
+
+    def test_connecteur_absent_ne_se_contourne_pas(self):
+        self.assertIn("Connecteur absent, refusé ou en échec : ni script ni appel "
+                      "direct au serveur.", self.skill)
+        self.assertIn("Jetons et identifiants : ni lus ni réutilisés.", self.skill)
+
+    def test_page_illisible_impose_l_abstention(self):
+        for regle in ("Page illisible (403, vide) : abstention sur le texte",
+                      "ni guillemets ni mémoire",
+                      "Des résumés concordants ne valent pas lecture"):
+            self.assertIn(regle, self.skill)
+
+    def test_reglage_du_connecteur_est_coherent_avec_le_plugin(self):
+        readme = (VIBE / "README.md").read_text(encoding="utf-8")
+        bloc = re.search(r"(?s)```toml\n(.*?)```", readme)[1]
+        serveur = tomllib.loads(bloc)["mcp_servers"][0]
+        plugin = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
+        attendu = next(iter(plugin["mcpServers"].values()))
+        self.assertEqual(serveur["url"], attendu["url"])
+        self.assertEqual(serveur["auth"]["client_id"], attendu["oauth"]["clientId"])
+        self.assertEqual(serveur["auth"]["redirect_port"], attendu["oauth"]["callbackPort"])
 
     def test_doc_audit_3_5_0_controls_are_present(self):
         for name, text in (("SKILL.md", self.skill), ("modules.md", self.modules),
@@ -73,12 +107,30 @@ class VibeSkillTests(unittest.TestCase):
         self.assertLessEqual(named, NATIVE_TOOLS)
 
 
-    def test_all_legal_references_match_core_verbatim(self):
+    def test_references_ne_renvoient_pas_au_script(self):
+        for path in REFERENCES.glob("*.md"):
+            with self.subTest(reference=path.name):
+                self.assertNotIn("legifrance.py", path.read_text(encoding="utf-8"))
+        echelle = (REFERENCES / "procedure-detaillee.md").read_text(encoding="utf-8")
+        echelle = echelle[echelle.index("#### Échelle de récupération"):]
+        ordre = [echelle.index(m) for m in ("connecteur MCP", "**Voie de repli web**", "**Abstention**")]
+        self.assertEqual(ordre, sorted(ordre))
+
+    def test_readme_reste_lisible_hors_du_depot(self):
+        self.assertNotIn("](../", self.files["README.md"])
+
+    def test_all_legal_references_match_core_except_listed_adaptations(self):
+        adaptations = json.loads((ROOT / "tests/fixtures/vibe-adaptations.json").read_text(encoding="utf-8"))
         names = {p.name for p in (ROOT / "skill/references").glob("*.md")} - {"maintenance.md"}
         self.assertEqual({p.name for p in REFERENCES.glob("*.md")}, names)
         for name in names:
             with self.subTest(reference=name):
-                core = (ROOT / "skill/references" / name).read_text(encoding="utf-8").splitlines()
+                core = (ROOT / "skill/references" / name).read_text(encoding="utf-8")
+                for ecart in adaptations:
+                    if ecart["fichier"] == name:
+                        self.assertEqual(core.count(ecart["noyau"]), 1, ecart["noyau"])
+                        core = core.replace(ecart["noyau"], ecart["vibe"])
+                core = core.splitlines()
                 port = (REFERENCES / name).read_text(encoding="utf-8").splitlines()
                 if name in {"audit-documentaire.md", "modules.md"}:
                     core[2] = port[2]

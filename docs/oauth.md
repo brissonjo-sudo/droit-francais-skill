@@ -257,6 +257,15 @@ et une adresse de retour `http://localhost:PORT/callback` à ajouter aux
 - **Piège Codex** : Codex construit un chemin de rappel propre à chaque serveur
   (`http://127.0.0.1:44956/callback/<suffixe>`). Chaque chemin doit figurer
   dans les *Allowed Callback URLs* du client ; `/callback` seul est refusé.
+- **Vibe (Mistral), lu dans le code de la version 3.2.9** : retour sur
+  `http://127.0.0.1:44956/callback`, sans suffixe, avec `redirect_port = 44956`.
+  Adresse ajoutée aux *Allowed Callback URLs* ; connexion réussie depuis le
+  terminal le 30/12/2026.
+- **Vibe Desktop (Mistral)** : les sessions locales ne voient pas les serveurs de
+  `config.toml` (version 1.14.0). Connecteur personnalisé du compte Mistral avec
+  le même client, sans secret, retour sur
+  `https://callback.mistral.ai/v1/integrations_auth/oauth2_callback` ; appel
+  réussi le 30/12/2026.
 
 **ChatGPT** accepte aussi un client prédéfini — la documentation OpenAI cite
 « CIMD, DCR, or a predefined OAuth client » —, ainsi que CIMD, qu'elle

@@ -52,8 +52,8 @@ citation** (déclencheur d'abstention n° 1).
 
 Format : `LEGIARTI` + 12 à 18 chiffres (ex. `LEGIARTI000049123456`).
 
-**Si absent :** chercher l'article via `scripts/legifrance.py` (API
-PISTE) ou la recherche plein texte Légifrance. **Ne pas citer sans cet
+**Si absent :** chercher l'article via le connecteur
+MCP ou la recherche plein texte Légifrance. **Ne pas citer sans cet
 identifiant** (mode 1 : hallucination de référence).
 
 **Règle de provenance (P1).** L'identifiant doit avoir été **récupéré

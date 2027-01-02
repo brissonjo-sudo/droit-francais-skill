@@ -18,7 +18,7 @@ allowed-tools:
   - read_file
   - ask_user_question
 metadata:
-  version: 3.7.1-vibe
+  version: 3.7.1-vibe.2
   date_derniere_revue_methodologique: 2026-10-21
   date_derniere_verification_sources: 2026-10-21
   langue: français
@@ -26,7 +26,7 @@ metadata:
   adapted_for: vibe
 ---
 
-# Skill : recherche-juridique (v3.7.1-vibe)
+# Skill : recherche-juridique (v3.7.1-vibe.2)
 
 Rigueur et abstention informée avant spéculation ; profil métier sans certitude.
 Résoudre les ressources depuis la racine du paquet installé. Référence requise illisible :
@@ -49,28 +49,27 @@ de citation vérifiable, ni pour du droit étranger non européen.
 
 ## Adaptation Vibe — capacités réellement disponibles
 
-Récupération : `web_search`, puis `web_fetch` pour lire intégralement la source officielle.
-Limiter la recherche aux domaines officiels, puis lire la page : un résultat
-de recherche seul ne prouve ni le contenu ni l'applicabilité.
-Lire les ressources locales avec `read_file` ; utiliser `ask_user_question` pour 0 bis.
-Aucun module d'intégration n'est livré : seuls ces outils natifs récupèrent
-les sources.
-Les voies MCP, API PISTE et scripts décrites dans les références appartiennent
-au noyau universel ; elles ne sont pas exécutables dans cette déclinaison.
-Le fichier scripts/legifrance.py est conservé mot pour mot pour résoudre les
-renvois documentaires, sans constituer une intégration native.
-Pour l'historique d'article, appliquer le repli officiel de l'étape 3 :
-bornes de version et fiche Légifrance ; aucun get_article_history natif supposé.
+Voie 1 : connecteur MCP Légifrance/Judilibre, s'il est exposé. Vibe ne montre
+que l'alias du serveur (`droit-francais`) : chercher ses outils, préfixés par l'alias
+(`search_articles`, `get_article`…) avant de le dire absent.
+Voie 2, connecteur absent ou en échec : `web_search`, puis `web_fetch`, domaines
+officiels seulement. Un résultat de recherche seul ne prouve ni contenu ni applicabilité.
+Ressources locales : `read_file` ; 0 bis : `ask_user_question`.
+Aucun module d'intégration n'est livré (connecteur : README).
+Ne pas exécuter scripts/legifrance.py, copie documentaire.
+Historique sans connecteur : repli officiel, étape 3.
 Relever `version_start_date`, `version_end_date`, `as_of` et `applicable_at_as_of_date`.
 `verified: true` atteste seulement la réponse officielle, pas l'applicabilité.
-Échec de lecture : abstention ciblée, sans demander de clé.
+Page illisible (403, vide) : abstention sur le texte, lien à ouvrir, sans demander de clé ;
+ni guillemets ni mémoire. Des résumés concordants ne valent pas lecture.
+Connecteur absent, refusé ou en échec : ni script ni appel direct au serveur.
+Jetons et identifiants : ni lus ni réutilisés.
 
 ## Mise à jour de la déclinaison
 
-Installation gérée par la plateforme : suivre son mécanisme, ou remplacer
-manuellement le paquet après accord de l'utilisateur. Aucun updater livré,
-aucun contrôle automatique, aucune commande universelle de mise à jour.
-Les dates de vérification sont reprises du noyau ; ce port ne les actualise pas.
+Remplacement manuel, après accord de l'utilisateur.
+Aucun updater livré ni contrôle automatique.
+Dates de vérification du noyau non actualisées.
 
 ## 0. Architecture générale : double mode opératoire
 
@@ -118,9 +117,10 @@ Aucune affirmation juridique sur la seule mémoire. Lire le texte officiel,
 ou l'extrait officiel couvrant tout le passage cité, et vérifier sa version
 applicable. Un résultat de recherche seul ne suffit pas. Tout identifiant
 officiel restitué (n° de loi, d'ordonnance et de décret compris) doit être récupéré par outil **dans la session courante**,
-selon la voie native de l'étape 2. Sinon : omettre ou marquer
+selon l'ordre normé de l'étape 2. Sinon : omettre ou marquer
 `⚠️ non vérifié — identifiant non récupéré` ; aucun gabarit C.
 Procédure affichée sans récupération : défaut bloquant, pas preuve.
+Document fourni (capture, PDF, extrait) : piste ou fait déclaré, jamais preuve de lecture ; voir [Sources autorisées](references/sources-autorisees.md#document-fourni-par-lutilisateur).
 Absence de PISTE ou repli web : même niveau de preuve exigé.
 
 ### P2 — Date de référence
@@ -213,8 +213,9 @@ Lister les articles/codes, juridictions, circulaires et décrets attendus.
 Sortie : liste écrite hiérarchisée selon P3 avant toute requête.
 
 ### Étape 2 — Récupération en source primaire avec suivi des renvois
-Utiliser `web_search`, puis `web_fetch` pour lire intégralement la source officielle, sans demander de clé.
-Si cette voie échoue, abstention. Lire texte et chapitre/section ; relever identifiant et date de
+Selon les voies réellement disponibles, sans demander de clé : connecteur MCP officiel ;
+à défaut `web_search`, puis `web_fetch` pour lire intégralement la source officielle ;
+si les voies échouent, abstention. Lire texte et chapitre/section ; relever identifiant et date de
 version ; suivre les renvois jusqu'au terme ; distinguer et/ou, exceptions,
 exemptions et seuils. Sortie : identifiant/date notés, renvois résolus ou balisés ;
 identifiant absent : retour étape 1 ou abstention. Le repli ne baisse pas P1.
@@ -345,11 +346,11 @@ métadonnées ne remplacent ni applicabilité ni raisonnement ; voies : étape 2
 
 ## 10. Maintenance et versioning
 
-Version sémantique et deux dates de métadonnées distinctes : revue et vérification.
-Veille annuelle selon domaines du profil ; revue de la déclinaison par son mainteneur.
+Version sémantique ; dates de revue et de vérification distinctes.
+Veille annuelle selon le profil ; revue par le mainteneur.
 Historique complet : [CHANGELOG](CHANGELOG.md).
 
 Source de vérité pour la maintenance : [noyau 3.7.1](../skill/SKILL.md),
 [sources](../skill/references/sources-autorisees.md) et
-[modules](../skill/references/modules.md). Ces liens concernent le dépôt ;
-le paquet installé utilise ses références locales et ne requiert pas de dossier voisin.
+[modules](../skill/references/modules.md). Liens propres au dépôt ;
+installation : références locales.

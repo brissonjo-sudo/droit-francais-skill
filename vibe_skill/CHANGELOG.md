@@ -1,5 +1,34 @@
 # Historique — recherche-juridique (vibe)
 
+## 3.7.1-vibe.2 — 2026-12-30
+
+Adaptation à Vibe 3.2.9 ; noyau 3.7.1 inchangé, aucune règle de droit ajoutée.
+Essai réel du 30/12/2026 dans Vibe Desktop 1.14.0 (Windows) : skill chargé,
+`search_articles` puis `get_article` appelés sur un article du code civil.
+Un seul cas, pas une recette complète.
+
+Modifié : le connecteur MCP Légifrance/Judilibre, s'il est exposé, passe avant
+la recherche web, comme dans le noyau (P1, étape 2, adaptation Vibe). La 3.7.1-vibe
+le déclarait inutilisable. README : réglage du connecteur dans `config.toml`
+pour le terminal, connecteur du compte Mistral pour Desktop.
+
+Références : les passages qui faisaient passer par `scripts/legifrance.py`
+suivent le même ordre (connecteur, web officiel, abstention). Écarts au noyau
+listés dans `tests/fixtures/vibe-adaptations.json`.
+
+Ajouté, d'après l'essai réel : connecteur absent, refusé ou en échec, ni script
+ni appel direct au serveur ; aucun jeton ni identifiant lu ou réutilisé. Sans
+les outils, un agent Desktop avait repris par script la connexion enregistrée.
+C'est une consigne, pas une isolation des identifiants ; non essayée en
+situation.
+
+Essai du 01/01/2027 sans connecteur (terminal 3.2.9) : Légifrance en erreur 403,
+et l'article cité quand même d'après des résumés de recherche. Consigne durcie :
+page illisible, abstention sur le texte, ni guillemets ni mémoire. Non rejouée.
+
+Ajouté : règle P1 du noyau sur le document fourni par l'utilisateur, absente
+jusque-là faute de place.
+
 ## 3.7.1-vibe — 2026-12-07
 
 Port local du noyau 3.7.1 ; aucune recette réelle de la plateforme.

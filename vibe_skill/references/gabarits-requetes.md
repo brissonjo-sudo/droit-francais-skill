@@ -7,37 +7,17 @@ le texte.
 > générique. Selon l'assistant, l'outil réel diffère : en **Claude Code** ce
 > sont `WebFetch` / `WebSearch`. Utiliser le nom exposé par l'environnement.
 
-> **Voie privilégiée (Palier 3, v2.3.0) — API PISTE.** Quand des
-> identifiants PISTE sont configurés, préférer
-> [`scripts/legifrance.py`](../scripts/legifrance.py) aux requêtes
-> `web_fetch` ci-dessous : la récupération y est déterministe et les
-> métadonnées (identifiant `LEGIARTI`, date de version en vigueur,
-> statut abrogé/modifié) sont officielles — ce qui satisfait P1 et la
-> **règle de provenance**. Exemples :
-> ```
-> python scripts/legifrance.py article LEGIARTI000006419288
-> python scripts/legifrance.py article --date 2024-01-01 LEGIARTI000006419288
-> python scripts/legifrance.py search "2212-2" --code CGCT
-> python scripts/legifrance.py ceta "440258"             # CE — fond CETAT
-> python scripts/legifrance.py constit "2021-940 QPC"    # CC — fond CONSTIT
-> python scripts/legifrance.py juri "sans consentement" --jurisdiction cc
-> python scripts/legifrance.py decision <identifiant>    # texte intégral
-> python scripts/legifrance.py taxonomy chamber --jurisdiction cc
-> ```
-> **Deux routes distinctes, à ne pas confondre.** `juri` / `decision` /
-> `taxonomy` interrogent **Judilibre** (Cour de cassation, cours d'appel,
-> tribunaux) : recherche **plein texte** — et non par numéro — avec
-> récupération du **texte intégral** par `decision`. `ceta` / `constit`
-> interrogent les fonds **Légifrance** `CETAT` / `CONSTIT` : recherche
-> *best-effort* **par numéro**, renvoyant l'**identifiant officiel**
-> (`CETATEXT` / `CONSTEXT`) à confirmer avant citation.
-> **Judilibre ne couvre ni le Conseil d'État ni le Conseil
-> constitutionnel** : pour ces deux juridictions, `ceta` / `constit` sont
-> la seule voie outillée.
+> **Voie privilégiée — connecteur MCP Légifrance/Judilibre**, s'il est
+> exposé : les métadonnées (identifiant `LEGIARTI`, dates de version, statut)
+> y sont officielles, ce qui satisfait P1 et la **règle de provenance**.
+> Judilibre ne couvre ni le Conseil d'État ni le Conseil constitutionnel :
+> chercher leurs décisions avec `search_admin_case_law` et
+> `search_constitutional_decisions`.
+> Aucun script n'est exécutable dans cette déclinaison.
 > Avec le connecteur MCP, la séquence nominale pour un article codifié
 > est décrite au **§ 3 bis**.
 > Les requêtes `web_fetch`/`web_search` ci-dessous restent la **voie de
-> repli** lorsque l'API n'est pas accessible — ordre normé à l'**étape 2**
+> repli** lorsque le connecteur est absent ou en échec — ordre normé à l'**étape 2**
 > du SKILL.md (*échelle de récupération*), qui est le seul lieu
 > d'arbitrage des voies.
 
@@ -103,8 +83,7 @@ web_search("site:legifrance.gouv.fr \"L. 2212-2\" CGCT vigueur 2024")
 
 ## 3 bis. Voie outillée — séquence nominale pour un article codifié
 
-Avec le connecteur MCP, dans cet ordre (le script `scripts/legifrance.py`
-suit la même séquence : `search`, puis `article`) :
+Avec le connecteur MCP, dans cet ordre :
 
 1. `search_articles(number=…, code=…)` : `code` est le libellé officiel
    **complet** du code (« Code général des collectivités territoriales »,

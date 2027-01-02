@@ -159,13 +159,11 @@ La voie de récupération n'est pas un choix soumis à l'utilisateur : elle se
 **constate**, par le code de sortie de l'outil.
 
 1. **Outil officiel disponible dans l'environnement** — utiliser en priorité
-   le connecteur MCP Légifrance/Judilibre s'il est exposé. Sinon utiliser
-   [`scripts/legifrance.py`](../scripts/legifrance.py) : `article` / `search`
-   (textes), `ceta` / `constit` (Conseil d'État, Conseil constitutionnel),
-   `juri` puis `decision` (jurisprudence judiciaire). Un résultat de recherche
-   identifie une ressource ; la lecture de cette ressource confirme son contenu.
+   le connecteur MCP Légifrance/Judilibre s'il est exposé. Un résultat de
+   recherche identifie une ressource ; la lecture de cette ressource confirme
+   son contenu. Aucun script n'est exécutable dans cette déclinaison.
 
-2. **Voie de repli web** — outil indisponible ou identifiants PISTE absents :
+2. **Voie de repli web** — connecteur absent ou en échec :
    basculer sur les gabarits `web_search` / `web_fetch`, domaines officiels
    exclusivement, **sans l'annoncer et sans poser de question**. Demander à
    l'utilisateur s'il dispose d'une clé API est une **question rituelle
@@ -173,8 +171,8 @@ La voie de récupération n'est pas un choix soumis à l'utilisateur : elle se
    constatable par l'outil, donc elle se constate. La clé est un confort,
    jamais une condition d'exercice.
 
-3. **Abstention** — les voies disponibles échouent (notamment sorties **3**,
-   **4** ou **5** du script et source inaccessible côté web) : aucune
+3. **Abstention** — les voies disponibles échouent (connecteur absent ou en
+   échec, et source inaccessible côté web) : aucune
    citation, déclencheur d'abstention §7.
 
 **Invariant de provenance.** La voie empruntée ne modifie **en rien**
