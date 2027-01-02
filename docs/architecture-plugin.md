@@ -156,7 +156,7 @@ de distribution de l'étape 4 : aucune URL distante n'est inventée dans le dép
   OpenAI — adaptateur `skills/recherche-juridique/` — sans dupliquer le noyau.
   Le serveur MCP est désormais déclaré en **connexion distante** (`type:
   "http"`, `url: https://droit-francais-skill.onrender.com/mcp`) plutôt qu'en
-  lancement local : l'installation ne requiert plus Python ni les dépendances
+  lancement local (adresse de l'ancien service, supprimé le 31/12/2026) : l'installation ne requiert plus Python ni les dépendances
   du dépôt côté utilisateur. Depuis la 0.8.3, cette déclaration n'existe plus
   qu'à un seul endroit : le `.mcp.json` de la racine, que Claude Code reprend
   automatiquement pour un plugin. Le manifeste ne la duplique plus.

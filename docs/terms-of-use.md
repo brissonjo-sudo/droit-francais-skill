@@ -66,8 +66,9 @@ Le code et le contenu du dépôt sont distribués sous licence
 licences et conditions de leurs producteurs, notamment la Licence Ouverte 2.0
 et les conditions de réutilisation de Légifrance et Judilibre.
 
-Les clés PISTE utilisées par le service historique sont réservées à
-l'application et ne confèrent aucun droit d'accès direct à l'utilisateur. Avec
+Les clés PISTE utilisées par le service historique, supprimé le 31 décembre
+2026, étaient réservées à l'application et ne conféraient aucun droit d'accès
+direct à l'utilisateur. Avec
 le service à clés personnelles, l'utilisateur fournit les clés de sa propre
 application PISTE (voir la
 [politique de confidentialité](privacy-policy.md)).

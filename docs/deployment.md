@@ -8,8 +8,10 @@ douze outils est décrite dans [livraison-0.9.0.md](livraison-0.9.0.md). Les obs
 datées ci-dessous concernent le service antérieur à six outils et ne valident
 pas les nouvelles consultations. Ne pas exécuter le déploiement sans accord.
 
-Le serveur est déployé sur Render à l'adresse
-`https://droit-francais-skill.onrender.com/mcp`. Le 30 août 2026, la sonde de
+Le serveur public est le pont, à l'adresse
+`https://droit-francais-pont.onrender.com/mcp`. L'ancien service
+`droit-francais-skill`, sur lequel portent les observations ci-après, a été
+supprimé le 31 décembre 2026. Le 30 août 2026, la sonde de
 santé, la découverte des six outils MCP et un appel réel vers chacune des API
 Légifrance et Judilibre ont réussi. Le skill historique et le serveur local
 déclaré dans `.mcp.json` restent inchangés dans leur mode d'installation.
@@ -190,19 +192,26 @@ La [politique de confidentialité](privacy-policy.md), les
 ## Passage en mode développeur ChatGPT
 
 1. Utiliser l'origine HTTPS stable
-   `https://droit-francais-skill.onrender.com`. Le changement ultérieur de
+   `https://droit-francais-pont.onrender.com`. Le changement ultérieur de
    l'origine (`scheme`, hôte ou port) peut imposer une nouvelle soumission.
-2. Tester `/mcp` avec MCP Inspector, puis chaque outil avec résultats, erreurs,
-   identifiants absents et entrées invalides.
-
-   Une sonde locale automatisée est également fournie :
+2. Vérifier le pont sans jeton, puis avec le jeton d'un compte qui a
+   enregistré ses clés PISTE, placé dans `MCP_ACCESS_TOKEN` :
 
    ```bash
-   python tests/check_mcp_http.py https://droit-francais-skill.onrender.com/mcp
+   python tests/check_oauth_metadata.py https://droit-francais-pont.onrender.com --discover
+   python tests/check_live_tools.py
    ```
+
+   `tests/check_mcp_http.py` n'envoie aucun jeton et n'attend que les outils de
+   lecture : il ne vaut que pour un serveur local sans authentification, pas
+   pour le pont.
 3. Dans ChatGPT, activer le mode développeur et créer une application MCP avec
-   l'URL complète `https://droit-francais-skill.onrender.com/mcp`.
-4. Vérifier les six outils. Ils doivent annoncer : `readOnlyHint: true`,
+   l'URL complète `https://droit-francais-pont.onrender.com/mcp`. Le pont demande
+   d'abord un client OAuth pour ChatGPT, pas encore configuré
+   ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)).
+4. Vérifier les outils. Le pont ajoute aux outils de lecture deux outils de
+   compte, dont `oublier_cles_piste`, destructif : ne pas l'appeler pour un
+   essai. Les outils de lecture doivent annoncer : `readOnlyHint: true`,
    `destructiveHint: false` et `openWorldHint: false` : ils ne modifient
    aucun état publiquement visible d'internet, même s'ils consultent des API
    externes et consomment leurs quotas.

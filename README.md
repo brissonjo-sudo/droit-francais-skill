@@ -80,8 +80,9 @@ références. Ni l'un ni l'autre ne mesure l'effet de ce skill : voir
 Chaque étape, avec les écrans PISTE et les pièges à éviter, est détaillée dans
 le [guide pas à pas](docs/guide-pont.md).
 
-Chaque utilisateur consomme son propre quota PISTE. Le service historique
-`droit-francais-skill.onrender.com` est réservé au mainteneur. Détails et
+Chaque utilisateur consomme son propre quota PISTE. L'ancien service
+`droit-francais-skill`, réservé au mainteneur, est supprimé depuis le 31
+décembre 2026 : seule l'adresse du pont fonctionne. Détails et
 dépannage : [guide OAuth](docs/oauth.md).
 
 ### Dans Claude Code (la méthode)
@@ -189,7 +190,7 @@ publications signées au Journal officiel font foi. Voir les
 |---|---|---|
 | Skill | 3.7.1, candidate non étiquetée | Version publiée installable seule : 3.7.0 (étiquette `skill-v3.7.0`) |
 | Service public (pont) | Clés PISTE de chaque utilisateur, ouvert à tout compte vérifié depuis le 27/11/2026 | Parcours complet vérifié le 26/11/2026 avec le compte du mainteneur |
-| Service historique | Douze outils exposés au connecteur Claude, clés du mainteneur | Réservé au mainteneur |
+| Ancien service | Clés du mainteneur | Supprimé le 31/12/2026 |
 | Plugins Claude Code et Codex | Candidat 0.9.1, non publié | Relié au pont, connexion Claude Code à vérifier ([#88](https://github.com/brissonjo-sudo/droit-francais-skill/issues/88)) ; OAuth ChatGPT en cours ([#89](https://github.com/brissonjo-sudo/droit-francais-skill/issues/89)) |
 
 ## Mesure de la qualité

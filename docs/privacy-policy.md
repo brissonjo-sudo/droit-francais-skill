@@ -79,9 +79,9 @@ demande contraire du fournisseur de l'API, le contenu des requêtes. Les
 recherches transmises à Légifrance ou à Judilibre peuvent donc être visibles de
 l'AIFE ; l'éditeur ne maîtrise pas cette collecte.
 
-Pour le service historique, les clés d'accès PISTE de l'éditeur sont conservées
-côté serveur. Elles ne sont ni demandées à l'utilisateur, ni renvoyées dans les
-réponses. À partir de la version 0.9.1, les plugins Claude Code et Codex
+Pour le service historique, supprimé le 31 décembre 2026, les clés d'accès PISTE
+de l'éditeur étaient conservées côté serveur. Elles n'étaient ni demandées à
+l'utilisateur, ni renvoyées dans les réponses. À partir de la version 0.9.1, les plugins Claude Code et Codex
 utilisent le service à clés personnelles décrit plus bas : l'utilisateur y
 enregistre ses propres clés PISTE.
 

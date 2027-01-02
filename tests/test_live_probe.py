@@ -7,7 +7,10 @@ import ast
 import contextlib
 import io
 import os
+import shutil
+import subprocess
 import sys
+import textwrap
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -26,6 +29,8 @@ if str(TESTS) not in sys.path:
 import check_live_tools as sonde  # noqa: E402
 
 SONDE = ROOT / "tests" / "check_live_tools.py"
+PONT = "https://droit-francais-pont.onrender.com/mcp"
+AUTRE = "https://instance.example/mcp"
 
 
 def resultat(*, charge=None, erreur=False, texte=""):
@@ -38,6 +43,69 @@ def resultat(*, charge=None, erreur=False, texte=""):
 
 
 class CouvertureSondeProductionTests(unittest.TestCase):
+    @staticmethod
+    def _outil(nom, lecture=True, ouvert=False, destructif=False):
+        return SimpleNamespace(
+            name=nom,
+            annotations=SimpleNamespace(
+                readOnlyHint=lecture,
+                openWorldHint=ouvert,
+                destructiveHint=destructif,
+            ),
+        )
+
+    def _pont(self, **oubli):
+        outils = [self._outil(nom) for nom in sorted(EXPECTED_TOOLS)]
+        outils.append(self._outil("configurer_cles_piste"))
+        outils.append(
+            self._outil(
+                "oublier_cles_piste",
+                **{"lecture": False, "destructif": True, **oubli},
+            )
+        )
+        return outils
+
+    def test_la_decouverte_controle_aussi_les_outils_de_compte(self) -> None:
+        self.assertEqual(sonde._controler_decouverte(self._pont(), PONT), 2)
+        self.assertEqual(sonde._controler_decouverte(self._pont(), AUTRE), 2)
+        sans_compte = [self._outil(nom) for nom in EXPECTED_TOOLS]
+        self.assertEqual(sonde._controler_decouverte(sans_compte, AUTRE), 0)
+        # Sur le pont, leur absence est un écart de déploiement.
+        with self.assertRaises(sonde.SondeError):
+            sonde._controler_decouverte(sans_compte, PONT)
+
+    def test_la_decouverte_refuse_un_ecart(self) -> None:
+        cas = {
+            "outil inconnu": self._pont() + [self._outil("outil_inconnu")],
+            "un seul outil de compte": self._pont()[:-1],
+            "outil en double": self._pont() + [self._outil("search")],
+            "destructif annoncé anodin": self._pont(destructif=False),
+        }
+        for nom, outils in cas.items():
+            for url in (PONT, AUTRE):
+                with self.subTest(nom, url=url), self.assertRaises(sonde.SondeError):
+                    sonde._controler_decouverte(outils, url)
+
+    @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "bash requis")
+    def test_le_workflow_refuse_le_pont_et_une_cible_vide(self) -> None:
+        yaml = (ROOT / ".github/workflows/sonde-fonctionnelle.yml").read_text(encoding="utf-8")
+        etape = yaml.split("Refuser une cible que ce workflow ne sait pas sonder", 1)[1]
+        script = textwrap.dedent(etape.split("run: |\n", 1)[1].split("\n      - ", 1)[0])
+        attendus = {
+            "": 1,
+            "https://droit-francais-pont.onrender.com/mcp": 1,
+            "https://DROIT-FRANCAIS-PONT.onrender.com/mcp": 1,
+            "https://instance.example/mcp": 0,
+        }
+        for url, code in attendus.items():
+            with self.subTest(url=url):
+                acheve = subprocess.run(
+                    ["bash", "-eo", "pipefail", "-c", script],
+                    env={**os.environ, "MCP_PROBE_URL": url},
+                    capture_output=True,
+                )
+                self.assertEqual(acheve.returncode, code)
+
     def test_chaque_outil_est_reellement_appele(self) -> None:
         arbre = ast.parse(SONDE.read_text(encoding="utf-8"))
         appeles = {

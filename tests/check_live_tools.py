@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Valide les six outils contre le service déployé, avec un vrai jeton.
+"""Valide les outils contre le service déployé, avec un vrai jeton.
 
 Cette sonde couvre la part automatisable de la validation de bout en bout :
-découverte puis appel des six outils, lectures avec texte et provenance
+découverte puis appel des outils de lecture, lectures avec texte et provenance
 officielle, datation explicite, absence non inventée et contrôle anti-secret.
 Elle ne remplace pas le parcours ChatGPT — seul celui-ci prouve qu'un
 utilisateur peut se connecter — mais elle en retire tout ce qui n'a pas besoin
@@ -14,7 +14,11 @@ ligne de commande, qui serait visible dans l'historique du shell et dans la
 liste des processus.
 
     export MCP_ACCESS_TOKEN="…"
-    python tests/check_live_tools.py https://droit-francais-skill.onrender.com/mcp
+    python tests/check_live_tools.py https://droit-francais-pont.onrender.com/mcp
+
+Le service public est le pont : chaque compte y enregistre ses propres clés
+PISTE. Le jeton doit être celui d'un compte utilisateur qui les a enregistrées ;
+un jeton machine à machine n'en a pas.
 
 Attention : cette sonde consomme le quota PISTE du titulaire des clés, comme
 n'importe quel appel réel.
@@ -38,7 +42,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from mcp_server.catalog import EXPECTED_TOOLS  # noqa: E402
+from mcp_server.catalog import (  # noqa: E402
+    ACCOUNT_TOOL_NAMES,
+    EXPECTED_TOOLS,
+    catalogue_conforme,
+)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -59,6 +67,13 @@ CODE_TEMOIN = "Code général des collectivités territoriales"
 
 class SondeError(RuntimeError):
     """Défaut constaté, formulé sans recopier de valeur sensible."""
+
+
+# (lecture seule, monde ouvert, destructif) des deux outils de compte du pont.
+ANNOTATIONS_DE_COMPTE = {
+    "configurer_cles_piste": (True, False, False),
+    "oublier_cles_piste": (False, False, True),
+}
 
 
 def _attribut(objet, *noms):
@@ -172,6 +187,33 @@ async def _verifier_le_jeton(client: httpx2.AsyncClient, url: str) -> None:
         )
 
 
+def _controler_decouverte(outils, url: str) -> int:
+    """Contrôle les noms et les annotations, sans appeler aucun outil.
+
+    Les deux outils de compte du pont sont contrôlés sur leurs annotations mais
+    jamais appelés : ``oublier_cles_piste`` détruit des données. Rend le nombre
+    d'outils de compte présents (0 ou 2).
+    """
+    noms = [outil.name for outil in outils]
+    if not catalogue_conforme(noms, url):
+        raise SondeError(
+            f"outils inattendus : {sorted(noms)} "
+            f"(attendus : {sorted(EXPECTED_TOOLS)}, plus {sorted(ACCOUNT_TOOL_NAMES)}, "
+            "obligatoires sur le pont)"
+        )
+    comptes = ACCOUNT_TOOL_NAMES.intersection(noms)
+    for outil in outils:
+        annotations = outil.annotations
+        constate = (
+            _attribut(annotations, "readOnlyHint", "read_only_hint"),
+            _attribut(annotations, "openWorldHint", "open_world_hint"),
+            _attribut(annotations, "destructiveHint", "destructive_hint"),
+        )
+        if constate != ANNOTATIONS_DE_COMPTE.get(outil.name, (True, False, False)):
+            raise SondeError(f"annotations de sécurité invalides pour {outil.name}")
+    return len(comptes)
+
+
 async def sonder(url: str, token: str) -> None:
     async with httpx2.AsyncClient(
         headers={"Authorization": f"Bearer {token}"}, timeout=90
@@ -195,24 +237,11 @@ async def sonder(url: str, token: str) -> None:
 
                 # ---- 1. Découverte des outils -----------------------------
                 listes = await session.list_tools()
-                noms = {outil.name for outil in listes.tools}
-                if noms != set(EXPECTED_TOOLS):
-                    raise SondeError(
-                        f"outils inattendus : {sorted(noms)} "
-                        f"(attendus : {sorted(EXPECTED_TOOLS)})"
-                    )
-                for outil in listes.tools:
-                    annotations = outil.annotations
-                    lecture = _attribut(annotations, "readOnlyHint", "read_only_hint")
-                    ouvert = _attribut(annotations, "openWorldHint", "open_world_hint")
-                    destructif = _attribut(
-                        annotations, "destructiveHint", "destructive_hint"
-                    )
-                    if (lecture, ouvert, destructif) != (True, False, False):
-                        raise SondeError(
-                            f"annotations de sécurité invalides pour {outil.name}"
-                        )
-                print(f"✅ {len(EXPECTED_TOOLS)} outils découverts, tous annotés en lecture seule.")
+                comptes = _controler_decouverte(listes.tools, url)
+                print(
+                    f"✅ {len(EXPECTED_TOOLS)} outils de lecture découverts et annotés ; "
+                    f"{comptes} outil(s) de compte contrôlé(s) sans appel."
+                )
 
                 # ---- 2. Appel Légifrance réel -----------------------------
                 resultat, latence_legifrance = await appeler(
@@ -439,12 +468,12 @@ async def sonder(url: str, token: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Valide les six outils contre le service déployé"
+        description="Valide les outils contre le service déployé"
     )
     parser.add_argument(
         "url",
         nargs="?",
-        default="https://droit-francais-skill.onrender.com/mcp",
+        default="https://droit-francais-pont.onrender.com/mcp",
         help="URL complète du endpoint MCP.",
     )
     args = parser.parse_args()
@@ -469,7 +498,7 @@ def main() -> int:
         print(f"❌ {type(exc).__name__} ; détail technique volontairement masqué")
         return 1
 
-    print("\n✅ Sonde complète des six outils validée contre la production.")
+    print("\n✅ Sonde complète des outils de lecture validée contre la production.")
     return 0
 
 

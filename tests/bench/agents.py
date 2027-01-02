@@ -57,6 +57,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -66,11 +67,21 @@ from bench.flux import PREFIXE_MCP, Trace, analyser
 from bench.contexte import ContexteExecution
 
 RACINE = Path(__file__).resolve().parent.parent.parent
+if str(RACINE) not in sys.path:
+    sys.path.insert(0, str(RACINE))
+
+from mcp_server.catalog import ACCOUNT_TOOL_NAMES, TOOL_NAMES  # noqa: E402
+
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 SKILL = RACINE / "skill" / "SKILL.md"
 
 BRAS_SANS_OUTIL = ("A", "B")
 BRAS_AVEC_OUTILS = ("C", "D")
+
+# Seules lectures juridiques autorisées aux bras C et D. Les outils de compte du
+# pont, dont un détruit des données, sont refusés et retirés du contexte.
+OUTILS_MCP_AUTORISES = tuple(PREFIXE_MCP + nom for nom in TOOL_NAMES)
+OUTILS_MCP_REFUSES = tuple(PREFIXE_MCP + nom for nom in sorted(ACCOUNT_TOOL_NAMES))
 
 # Seul outil intégré laissé au bras C : sans lui, les outils MCP — différés —
 # resteraient hors d'atteinte. Il ne donne accès ni au disque ni au web.
@@ -98,7 +109,7 @@ class Options:
     """Réglages d'exécution partagés par tous les cas d'un run."""
 
     modele: str = "sonnet"
-    url_mcp: str = "https://droit-francais-skill.onrender.com/mcp"
+    url_mcp: str = "https://droit-francais-pont.onrender.com/mcp"
     timeout_s: float = 300
     executable: str | None = None
     interpreteur_python: str | None = None
@@ -249,9 +260,10 @@ def construire_commande(
             "--mcp-config",
             str(chemin_config_mcp),
             "--allowedTools",
-            "mcp__droit-francais__*",
+            *OUTILS_MCP_AUTORISES,
             "--disallowedTools",
             *OUTILS_REFUSES,
+            *OUTILS_MCP_REFUSES,
         ]
 
     return commande

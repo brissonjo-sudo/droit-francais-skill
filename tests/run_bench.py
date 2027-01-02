@@ -63,6 +63,7 @@ load_dotenv()
 
 from bench import agents, cases, juge as juge_mod, native, verdicts  # noqa: E402
 from bench.cadence import Cadence  # noqa: E402
+from bench.controle_catalogue import CatalogueRefuse, verifier as verifier_catalogue  # noqa: E402
 from bench.jeton import JetonIndisponible, obtenir, secrets_surveilles  # noqa: E402
 from bench.journal import Journal, deja_faits  # noqa: E402
 
@@ -161,8 +162,10 @@ def executer(arguments: argparse.Namespace) -> int:
     secrets = secrets_surveilles()
     if besoin_mcp and not arguments.mcp_local:
         try:
-            jeton = obtenir()
-        except JetonIndisponible as exc:
+            jeton = obtenir(arguments.url)
+            # Avant tout appel au modèle : un outil inconnu resterait visible de lui.
+            verifier_catalogue(arguments.url, jeton.valeur)
+        except (JetonIndisponible, CatalogueRefuse) as exc:
             print(f"❌ bras C impossible : {exc}", file=sys.stderr)
             return 2
         import os
